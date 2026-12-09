@@ -106,10 +106,10 @@ class UpdatesController: NSWindowController {
                         if currentVersion == name {
                             break
                         }
-                        releaseOutput.append("**Version \(name)**\n\(body)")
+                        releaseOutput.append("\(L10n.Updates.changelogVersionHeader(name))\n\(body)")
                     }
                 }
-                versionLabel.stringValue = "Version \(latestVersion!) is now available, you have \(currentVersion)."
+                versionLabel.stringValue = L10n.Updates.versionAvailable(latest: latestVersion ?? "", current: currentVersion)
             }
             setChangelog(releaseOutput.joined(separator: "\n\n"))
         }

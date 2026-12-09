@@ -1,0 +1,74 @@
+/* Class = "NSMenuItem"; title = "iResign"; ObjectID = "1Xt-HY-uBw"; */
+"1Xt-HY-uBw.title" = "iResign";
+
+/* Class = "NSMenuItem"; title = "Quit iResign"; ObjectID = "4sb-4s-VLi"; */
+"4sb-4s-VLi.title" = "退出 iResign";
+
+/* Class = "NSMenuItem"; title = "About iResign"; ObjectID = "5kV-Vb-QxS"; */
+"5kV-Vb-QxS.title" = "关于 iResign";
+
+/* Class = "NSMenuItem"; title = "Application Log"; ObjectID = "6j5-Tf-Y4g"; */
+"6j5-Tf-Y4g.title" = "应用日志";
+
+/* Class = "NSMenu"; title = "Main Menu"; ObjectID = "AYu-sK-qS6"; */
+"AYu-sK-qS6.title" = "主菜单";
+
+/* Class = "NSWindow"; title = "iResign"; ObjectID = "F0z-JX-Cv5"; */
+"F0z-JX-Cv5.title" = "iResign";
+
+/* Class = "NSMenu"; title = "Help"; ObjectID = "F2S-fz-NVQ"; */
+"F2S-fz-NVQ.title" = "帮助";
+
+/* Class = "NSMenuItem"; title = "GitHub Project Page"; ObjectID = "FKE-Sm-Kum"; */
+"FKE-Sm-Kum.title" = "GitHub 项目主页";
+
+/* Class = "NSMenuItem"; title = "View"; ObjectID = "H8h-7b-M4v"; */
+"H8h-7b-M4v.title" = "显示";
+
+/* Class = "NSMenu"; title = "View"; ObjectID = "HyV-fh-RgO"; */
+"HyV-fh-RgO.title" = "显示";
+
+/* Class = "NSMenuItem"; title = "Copy"; ObjectID = "I2a-15-I1e"; */
+"I2a-15-I1e.title" = "拷贝";
+
+/* Class = "NSMenuItem"; title = "Show All"; ObjectID = "Kd2-mp-pUS"; */
+"Kd2-mp-pUS.title" = "全部显示";
+
+/* Class = "NSMenuItem"; title = "Hide iResign"; ObjectID = "Olw-nP-bQN"; */
+"Olw-nP-bQN.title" = "隐藏 iResign";
+
+/* Class = "NSMenuItem"; title = "Delete"; ObjectID = "Qhi-kk-eA0"; */
+"Qhi-kk-eA0.title" = "删除";
+
+/* Class = "NSMenuItem"; title = "Edit"; ObjectID = "T0b-wx-Gyg"; */
+"T0b-wx-Gyg.title" = "编辑";
+
+/* Class = "NSMenuItem"; title = "Hide Others"; ObjectID = "Vdr-fp-XzO"; */
+"Vdr-fp-XzO.title" = "隐藏其他";
+
+/* Class = "NSMenuItem"; title = "Paste"; ObjectID = "bNd-gi-pQp"; */
+"bNd-gi-pQp.title" = "粘贴";
+
+/* Class = "NSMenuItem"; title = "Cut"; ObjectID = "dLU-15-L3Q"; */
+"dLU-15-L3Q.title" = "剪切";
+
+/* Class = "NSMenuItem"; title = "Paste and Match Style"; ObjectID = "deq-R6-yYd"; */
+"deq-R6-yYd.title" = "粘贴并匹配样式";
+
+/* Class = "NSMenuItem"; title = "Select All"; ObjectID = "i1V-dL-E0I"; */
+"i1V-dL-E0I.title" = "全选";
+
+/* Class = "NSMenu"; title = "Edit"; ObjectID = "qdQ-IG-Yhb"; */
+"qdQ-IG-Yhb.title" = "编辑";
+
+/* Class = "NSMenu"; title = "iResign"; ObjectID = "uQy-DD-JDr"; */
+"uQy-DD-JDr.title" = "iResign";
+
+/* Class = "NSMenuItem"; title = "Help"; ObjectID = "wpr-3q-Mcd"; */
+"wpr-3q-Mcd.title" = "帮助";
+
+/* Class = "NSMenuItem"; title = "Update Apple WWDR Certificate"; ObjectID = "yW3-3F-UGM"; */
+"yW3-3F-UGM.title" = "更新 Apple WWDR 证书";
+
+/* Class = "NSMenuItem"; title = "Check for Updates"; ObjectID = "z6H-Tg-1uh"; */
+"z6H-Tg-1uh.title" = "检查更新";

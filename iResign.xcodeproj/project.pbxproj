@@ -27,6 +27,9 @@
 		65F1A2B32E9C7D4F00A1B2C3 /* XcodeProvisioningFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65F1A2B22E9C7D4F00A1B2C3 /* XcodeProvisioningFetcher.swift */; };
 		65F1A2B52E9C7D5000A1B2C4 /* IPALibraryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65F1A2B42E9C7D5000A1B2C4 /* IPALibraryManager.swift */; };
 		65F1A2B72E9C7D5100A1B2C5 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65F1A2B62E9C7D5100A1B2C5 /* DesignSystem.swift */; };
+		65A110002F00000000000002 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65A110002F00000000000001 /* L10n.swift */; };
+		65A110002F0000000000000A /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 65A110002F00000000000009 /* Localizable.strings */; };
+		65A110002F0000000000000E /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 65A110002F0000000000000D /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -37,11 +40,9 @@
 		652408D41BE743D4006FA4C6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		65311EAD1BF8259000516EFD /* NSMenuLink.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NSMenuLink.swift; sourceTree = "<group>"; };
 		65311EAF1BF835F100516EFD /* Log.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Log.swift; sourceTree = "<group>"; };
-		65311EB51BF88EB800516EFD /* Application.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = Application.xib; sourceTree = "<group>"; };
 		655FFF9C1BE9B3E300D43AD8 /* NSTask-execute.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "NSTask-execute.swift"; sourceTree = "<group>"; };
 		655FFF9E1BE9BA9D00D43AD8 /* StringByAppendingPathComponent.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StringByAppendingPathComponent.swift; sourceTree = "<group>"; };
 		655FFFA11BEAD93600D43AD8 /* ProvisioningProfile.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ProvisioningProfile.swift; sourceTree = "<group>"; };
-		659734931C65A14300383D2D /* Updates.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = Updates.xib; sourceTree = "<group>"; };
 		659734951C65A1E800383D2D /* UpdatesController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = UpdatesController.swift; sourceTree = "<group>"; };
 		659734991C65B5F500383D2D /* iResign-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "iResign-Bridging-Header.h"; sourceTree = "<group>"; };
 		6597349A1C65B5F600383D2D /* MarkdownTokenizer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = MarkdownTokenizer.m; path = NimbusKit/markdown/MarkdownTokenizer.m; sourceTree = "<group>"; };
@@ -59,6 +60,17 @@
 		65F1A2B22E9C7D4F00A1B2C3 /* XcodeProvisioningFetcher.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XcodeProvisioningFetcher.swift; sourceTree = "<group>"; };
 		65F1A2B42E9C7D5000A1B2C4 /* IPALibraryManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = IPALibraryManager.swift; sourceTree = "<group>"; };
 		65F1A2B62E9C7D5100A1B2C5 /* DesignSystem.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		65A110002F00000000000001 /* L10n.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
+		65A110002F00000000000003 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/Application.xib; sourceTree = "<group>"; };
+		65A110002F00000000000004 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Application.strings; sourceTree = "<group>"; };
+		65A110002F00000000000005 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Application.strings"; sourceTree = "<group>"; };
+		65A110002F00000000000006 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/Updates.xib; sourceTree = "<group>"; };
+		65A110002F00000000000007 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Updates.strings; sourceTree = "<group>"; };
+		65A110002F00000000000008 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Updates.strings"; sourceTree = "<group>"; };
+		65A110002F0000000000000B /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		65A110002F0000000000000C /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		65A110002F0000000000000F /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		65A110002F00000000000010 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -103,6 +115,9 @@
 				652408CD1BE743D4006FA4C6 /* MainView.swift */,
 				65F1A2B42E9C7D5000A1B2C4 /* IPALibraryManager.swift */,
 				65F1A2B62E9C7D5100A1B2C5 /* DesignSystem.swift */,
+				65A110002F00000000000001 /* L10n.swift */,
+				65A110002F00000000000009 /* Localizable.strings */,
+				65A110002F0000000000000D /* InfoPlist.strings */,
 				652408CF1BE743D4006FA4C6 /* Assets.xcassets */,
 				652408D41BE743D4006FA4C6 /* Info.plist */,
 			);
@@ -218,11 +233,11 @@
 			};
 			buildConfigurationList = 652408C31BE743D4006FA4C6 /* Build configuration list for PBXProject "iResign" */;
 			compatibilityVersion = "Xcode 3.2";
-			developmentRegion = English;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				English,
 				en,
+				"zh-Hans",
 				Base,
 			);
 			mainGroup = 652408BF1BE743D4006FA4C6;
@@ -244,6 +259,8 @@
 				65311EB61BF88EB800516EFD /* Application.xib in Resources */,
 				652408D01BE743D4006FA4C6 /* Assets.xcassets in Resources */,
 				659734941C65A14300383D2D /* Updates.xib in Resources */,
+				65A110002F0000000000000A /* Localizable.strings in Resources */,
+				65A110002F0000000000000E /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -270,10 +287,52 @@
 				65F1A2B52E9C7D5000A1B2C4 /* IPALibraryManager.swift in Sources */,
 				65F1A2B72E9C7D5100A1B2C5 /* DesignSystem.swift in Sources */,
 				65B2EAA21CDE981500D02053 /* iASShared.swift in Sources */,
+				65A110002F00000000000002 /* L10n.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		65311EB51BF88EB800516EFD /* Application.xib */ = {
+			isa = PBXVariantGroup;
+			children = (
+				65A110002F00000000000003 /* Base */,
+				65A110002F00000000000004 /* en */,
+				65A110002F00000000000005 /* zh-Hans */,
+			);
+			name = Application.xib;
+			sourceTree = "<group>";
+		};
+		659734931C65A14300383D2D /* Updates.xib */ = {
+			isa = PBXVariantGroup;
+			children = (
+				65A110002F00000000000006 /* Base */,
+				65A110002F00000000000007 /* en */,
+				65A110002F00000000000008 /* zh-Hans */,
+			);
+			name = Updates.xib;
+			sourceTree = "<group>";
+		};
+		65A110002F00000000000009 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				65A110002F0000000000000B /* en */,
+				65A110002F0000000000000C /* zh-Hans */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+		65A110002F0000000000000D /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				65A110002F0000000000000F /* en */,
+				65A110002F00000000000010 /* zh-Hans */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		652408EB1BE743D4006FA4C6 /* Debug */ = {

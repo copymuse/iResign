@@ -9,11 +9,11 @@ enum IPASigningStatus: String, Codable {
     var displayTitle: String {
         switch self {
         case .signed:
-            return "Signed"
+            return L10n.SigningStatus.signed
         case .expired:
-            return "Expired"
+            return L10n.SigningStatus.expired
         case .unsigned:
-            return "Unsigned"
+            return L10n.SigningStatus.unsigned
         }
     }
 
@@ -82,7 +82,7 @@ struct IPALibraryItem: Codable, Equatable {
         case let (_, .some(build)) where !build.isEmpty:
             return build
         default:
-            return "Unknown"
+            return L10n.Common.unknown
         }
     }
 

@@ -42,11 +42,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     
                     
                     if error != nil {
-                        alert.messageText = "There was a problem checking for a new version."
-                        alert.informativeText = "More information is available in the application log."
+                        alert.messageText = L10n.Updates.checkErrorTitle
+                        alert.informativeText = L10n.Updates.checkErrorMessage
                         Log.write(error!.localizedDescription)
                     } else {
-                        alert.messageText = "You are currently running the latest version."
+                        alert.messageText = L10n.Updates.latestVersionMessage
                     }
                     alert.runModal()
                 }

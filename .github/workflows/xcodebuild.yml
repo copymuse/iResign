@@ -31,6 +31,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check Localization
+        run: |
+          chmod +x scripts/check-l10n.sh
+          ./scripts/check-l10n.sh
+
       - name: Build
         run: |
           xcodebuild \

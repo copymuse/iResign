@@ -1,0 +1,20 @@
+/* Class = "NSButtonCell"; title = "Skip This Version"; ObjectID = "8MS-1s-ejj"; */
+"8MS-1s-ejj.title" = "跳过此版本";
+
+/* Class = "NSTextFieldCell"; title = "Version x is now available, you have x."; ObjectID = "FNf-sd-8AB"; */
+"FNf-sd-8AB.title" = "新版本 x 已发布，您当前使用的是 x。";
+
+/* Class = "NSWindow"; title = "Software Update"; ObjectID = "QvC-M9-y7g"; */
+"QvC-M9-y7g.title" = "软件更新";
+
+/* Class = "NSTextFieldCell"; title = "A new version of iResign is available!"; ObjectID = "bT6-tv-Uhd"; */
+"bT6-tv-Uhd.title" = "发现新版本的 iResign！";
+
+/* Class = "NSButtonCell"; title = "Visit Download Page"; ObjectID = "cMA-kS-fAZ"; */
+"cMA-kS-fAZ.title" = "访问下载页面";
+
+/* Class = "NSTextFieldCell"; title = "Changelog:"; ObjectID = "n0Z-zA-kJc"; */
+"n0Z-zA-kJc.title" = "更新日志：";
+
+/* Class = "NSButtonCell"; title = "Remind Me Later"; ObjectID = "q2W-UX-eFV"; */
+"q2W-UX-eFV.title" = "稍后提醒";

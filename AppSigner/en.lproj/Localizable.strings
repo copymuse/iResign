@@ -1,0 +1,268 @@
+/* Common */
+"common.ok" = "OK";
+"common.cancel" = "Cancel";
+"common.yes" = "Yes";
+"common.no" = "No";
+"common.delete" = "Delete";
+"common.none" = "None";
+"common.unknown" = "Unknown";
+
+/* Updates */
+"updates.check_error_title" = "There was a problem checking for a new version.";
+"updates.check_error_message" = "More information is available in the application log.";
+"updates.latest_version_message" = "You are currently running the latest version.";
+"updates.changelog_version_header" = "**Version %@**";
+"updates.version_available" = "Version %@ is now available, you have %@.";
+
+/* Signing Status */
+"signing_status.signed" = "Signed";
+"signing_status.expired" = "Expired";
+"signing_status.unsigned" = "Unsigned";
+
+/* Top Bar */
+"topbar.import_ipa" = "Import IPA";
+"topbar.import_ipa_tooltip" = "Import .ipa, .app, .appex, .xcarchive, or .deb files into the library";
+"topbar.target_device" = "Target Device";
+"topbar.no_device_selected" = "No Device Selected";
+"topbar.refresh_devices_tooltip" = "Refresh connected iOS devices";
+
+/* Library */
+"library.title" = "IPA Library";
+"library.count.one" = "%d item";
+"library.count.other" = "%d items";
+"library.search_placeholder" = "Filter by name or bundle ID";
+"library.filter.all" = "All";
+"library.filter.signed" = "Signed";
+"library.filter.unsigned" = "Unsigned";
+"library.context.install" = "Install to Selected Device";
+"library.context.reveal" = "Reveal in Finder";
+"library.context.refresh" = "Refresh Info";
+"library.context.remove" = "Remove from Library";
+"library.empty_sidebar" = "Drop .ipa / .app / .xcarchive files here\nor click \"+ Import IPA\" above";
+"library.cell_missing_suffix" = " · Missing";
+
+/* Detail & Overview */
+"detail.empty_title" = "No IPA Selected";
+"detail.empty_subtitle" = "Drop an .ipa, .app, .xcarchive, or .deb file anywhere on the window, or click \"Import IPA\" to inspect its metadata, signing status, and install it.";
+"detail.default_app_name" = "App Name";
+"detail.install_to_device" = "Install to Device";
+"detail.reveal" = "Reveal";
+"detail.reveal_tooltip" = "Reveal file in Finder";
+"detail.refresh_tooltip" = "Re-inspect IPA metadata & signature status";
+"detail.remove_tooltip" = "Remove from IPA library";
+"detail.info.bundle_id" = "Bundle ID";
+"detail.info.min_ios" = "Minimum iOS";
+"detail.info.signing" = "Signing";
+"detail.info.components" = "Components";
+"detail.info.version" = "Version";
+"detail.info.file_size" = "File Size";
+"detail.info.profile" = "Profile";
+"detail.info.file_path" = "File Path";
+"detail.unknown_bundle_id" = "Unknown Bundle ID";
+"detail.signing_team" = "Team %@";
+"detail.signing_exp" = "exp %@";
+"detail.signing_expired_with_date" = "Expired (%@)";
+"detail.components.framework.one" = "%d Framework";
+"detail.components.framework.other" = "%d Frameworks";
+"detail.components.plugin.one" = "%d PlugIn";
+"detail.components.plugin.other" = "%d PlugIns";
+"detail.path_missing" = "%@ (Missing)";
+"detail.install_tooltip.no_device" = "Select a target iOS device in the top bar first";
+"detail.install_tooltip.file_missing" = "File not found on disk";
+"detail.install_tooltip.not_signed" = "This IPA is %@. Sign it first, or click to attempt install anyway.";
+"detail.install_tooltip.ready" = "Install %@ to %@";
+
+/* Signing Card */
+"signing.section_title" = "Signing Configuration";
+"signing.source_placeholder" = "Drop .ipa / .app / .xcarchive or enter URL";
+"signing.refresh_profiles_tooltip" = "Refresh provisioning profiles";
+"signing.auto_fetch" = "Auto Fetch";
+"signing.auto_fetch_tooltip" = "Automatically fetch a matching provisioning profile using your signed-in Xcode developer account";
+"signing.entitlements_placeholder" = "Optional custom entitlements plist path";
+"signing.browse" = "Browse...";
+"signing.row.source_file" = "Source File";
+"signing.row.profile" = "Profile";
+"signing.row.certificate" = "Certificate";
+"signing.row.entitlements" = "Entitlements";
+"signing.sign_app" = "Sign App";
+
+/* Customization Card */
+"customization.section_title" = "Customization (Optional)";
+"customization.bundle_id_placeholder" = "Auto-filled from input file (editable)";
+"customization.display_name_placeholder" = "Optional home screen app name";
+"customization.build_placeholder" = "Build (CFBundleVersion)";
+"customization.short_version_placeholder" = "Short Version (e.g. 1.0.0)";
+"customization.no_get_task_allow" = "No get-task-allow";
+"customization.no_get_task_allow_tooltip" = "Don't add get-task-allow entitlement, as it might break certain apps";
+"customization.ignore_plugins" = "Ignore PlugIns folder";
+"customization.ignore_plugins_tooltip" = "Don't resign extension bundles as they might contain their own code signature";
+"customization.auto_install" = "Auto-install after signing";
+"customization.auto_install_tooltip" = "Automatically install the signed IPA to the selected device in the top bar";
+"customization.row.bundle_id" = "Bundle ID";
+"customization.row.display_name" = "Display Name";
+"customization.row.version" = "Version";
+"customization.row.options" = "Options";
+
+/* Provisioning Profile */
+"profile.delete_tooltip" = "Delete provisioning profile";
+"profile.resign_only" = "Re-Sign Only";
+"profile.choose_custom" = "Choose Custom File";
+"profile.expires_short" = "Expires: %@";
+"profile.tooltip_app_id" = "App ID: %@";
+"profile.tooltip_team_id" = "Team ID: %@";
+"profile.tooltip_created" = "Created: %@";
+"profile.tooltip_expires" = "Expires: %@";
+"profile.tooltip_file" = "File: %@";
+"profile.matches_cert_tooltip" = "Matches selected Provisioning Profile\nSHA-1: %@";
+"profile.mismatch_prefix" = "[Mismatch] ";
+"profile.mismatch_cert_tooltip" = "Does not match selected Provisioning Profile\nSHA-1: %@";
+"profile.delete_confirm_title" = "Delete Provisioning Profile?";
+"profile.delete_confirm_message" = "Name: %@\nApp ID: %@\nTeam ID: %@\nExpires: %@\nFile: %@\n\nThe file will be moved to Trash.";
+"profile.move_to_trash" = "Move to Trash";
+"profile.delete_failed_title" = "Delete Failed";
+
+/* Auto Fetch */
+"autofetch.title" = "Auto Fetch Provisioning Profile";
+"autofetch.message" = "Bundle ID is pre-filled from the input file (editable). If a connected iOS device is selected, Xcode will automatically register it and include it in the profile.";
+"autofetch.fetch_button" = "Fetch";
+"autofetch.bundle_id_label" = "Bundle ID:";
+"autofetch.bundle_id_placeholder" = "e.g. com.example.myapp";
+"autofetch.team_id_label" = "Team ID:";
+"autofetch.team_id_placeholder" = "Select or enter 10-character Apple Team ID";
+"autofetch.device_label" = "Device:";
+"autofetch.device_none" = "None (generic/platform=iOS)";
+"autofetch.missing_info_title" = "Missing Information";
+"autofetch.missing_info_message" = "Please enter a valid Bundle ID and Team ID.";
+"autofetch.failed_title" = "Auto Fetch Failed";
+
+/* Device */
+"device.paired_disconnected_suffix" = "[Paired / Disconnected]";
+"device.default_name" = "iOS Device";
+
+/* Alerts */
+"alert.xcode_cli_missing" = "Please install the Xcode command line tools and re-launch this application.";
+"alert.no_certs_title" = "No codesigning certificates found";
+"alert.no_certs_message" = "I can attempt to fix this automatically, would you like me to try?";
+"alert.entitlements_not_found_title" = "Entitlements file not found";
+"alert.entitlements_not_found_message" = "Please enter a valid path to an entitlements file.";
+"alert.ambiguous_certs_title" = "Codesign failed due to ambiguous certificates";
+"alert.ambiguous_certs_message" = "%@\nOpen Keychain Access and remove the duplicate certificates.";
+"alert.input_not_found_title" = "Input file not found";
+"alert.input_not_found_message" = "The file %@ could not be found";
+"alert.codesign_error_title" = "Codesigning error";
+"alert.codesign_error_message" = "You appear to have an error with your codesigning certificate, do you want me to try and fix the problem?";
+"alert.unable_to_fix_title" = "Unable to Fix";
+"alert.unable_to_fix_message" = "I was unable to automatically resolve your codesigning issue ☹\n\nIf you have previously trusted your certificate using Keychain, please set the Trust setting back to the system default.";
+"alert.verify_failed_title" = "Error verifying code signature!";
+"alert.device_install_failed_title" = "Device Install Failed";
+"alert.device_install_partial_message" = "Signed IPA saved to %@, but installation failed:\n\n%@";
+"alert.no_device_title" = "No Device Selected";
+"alert.no_device_message" = "Please select a connected iOS device in the top bar first.";
+"alert.no_app_to_install_title" = "No App to Install";
+"alert.no_app_to_install_message" = "Please select a signed app in the library or sign an app first.";
+"alert.app_expired_title" = "App Provisioning Profile Expired";
+"alert.app_unsigned_title" = "App Is Not Signed";
+"alert.untrusted_install_message" = "\"%@\" is marked as %@. Installing an unsigned or expired IPA to a non-jailbroken device will fail unless you sign it first.\n\nDo you still want to try installing?";
+"alert.install_anyway" = "Install Anyway";
+
+/* Status */
+"status.ready" = "Ready";
+"status.found_profiles.one" = "Found %d Provisioning Profile";
+"status.found_profiles.other" = "Found %d Provisioning Profiles";
+"status.added_profile" = "Added profile %@, expires (%@)";
+"status.skipped_profile" = "Skipped profile %@, expired (%@)";
+"status.found_certs.one" = "Found %d Codesigning Certificate";
+"status.found_certs.other" = "Found %d Codesigning Certificates";
+"status.added_cert" = "Added signing certificate \"%@\"";
+"status.selected_profile_matched" = "Selected provisioning profile %@ (matched certificate: %@)";
+"status.selected_profile_unmatched" = "Selected provisioning profile %@ (no matching signing certificate found)";
+"status.profile_expired" = "Provisioning profile expired";
+"status.selected_profile" = "Selected provisioning profile %@";
+"status.invalid_profile" = "Invalid provisioning profile";
+"status.unable_delete_temp" = "Unable to delete temp folder";
+"status.unable_move_download" = "Unable to move downloaded file";
+"status.error_testing_codesign" = "Error testing codesign";
+"status.no_cert_selected" = "No signing certificate selected";
+"status.error_creating_temp" = "Error creating temp folder";
+"status.error_creating_egg_dir" = "Error creating egg temp directory";
+"status.downloading_file" = "Downloading file";
+"status.error_downloading_file" = "Error downloading file, %@";
+"status.extracting_deb" = "Extracting deb file";
+"status.error_processing_deb" = "Error processing deb file";
+"status.unpacking_data" = "Unpacking data.%@";
+"status.error_unpacking_data" = "Error unpacking data.tar";
+"status.extracting_ipa" = "Extracting ipa file";
+"status.error_extracting_ipa" = "Error extracting ipa file";
+"status.unsupported_input" = "Unsupported input file";
+"status.copying_app_to_payload" = "Copying app to payload directory";
+"status.error_copying_app" = "Error copying app to payload directory";
+"status.payload_missing" = "Payload directory doesn't exist";
+"status.deleting_embedded_profile" = "Deleting embedded.mobileprovision";
+"status.error_deleting_embedded_profile" = "Error deleting embedded.mobileprovision";
+"status.copying_profile" = "Copying provisioning profile to app bundle";
+"status.error_copying_profile" = "Error copying provisioning profile";
+"status.parsing_entitlements" = "Parsing entitlements";
+"status.cannot_change_app_id" = "Unable to change App ID to %@, provisioning profile won't allow it";
+"status.saved_entitlements" = "Saved entitlements to %@";
+"status.error_writing_entitlements" = "Error writing entitlements.plist, %@";
+"status.unable_read_entitlements" = "Unable to read entitlements from provisioning profile";
+"status.unable_parse_profile" = "Unable to parse provisioning profile, it may be corrupt";
+"status.changing_plugin_id" = "Changing %@ id to %@";
+"status.changing_app_id" = "Changing App ID to %@";
+"status.error_changing_app_id" = "Error changing App ID";
+"status.changing_display_name" = "Changing Display Name to %@";
+"status.error_changing_display_name" = "Error changing display name";
+"status.changing_version" = "Changing Version to %@";
+"status.error_changing_version" = "Error changing version";
+"status.changing_short_version" = "Changing Short Version to %@";
+"status.error_changing_short_version" = "Error changing short version";
+"status.codesigning_file" = "Codesigning %@";
+"status.codesigning_file_with_entitlements" = "Codesigning %@ with entitlements";
+"status.error_codesigning_file" = "Error codesigning %@";
+"status.extracting_egg" = "Extracting %@";
+"status.compressing_egg" = "Compressing %@";
+"status.error_verifying_signature" = "Error verifying code signature";
+"status.error_listing_payload" = "Error listing files in payload directory";
+"status.error_deleting_output" = "Error deleting output file";
+"status.packaging_ipa" = "Packaging IPA";
+"status.error_packaging_ipa" = "Error packaging IPA";
+"status.error_copying_appex" = "Error copying appex bundle to %@";
+"status.done_installed" = "Done! Installed to %@ (output at %@)";
+"status.signed_install_failed" = "Signed successfully, but install to %@ failed";
+"status.done_output" = "Done, output at %@";
+"status.detected_bundle_id" = "Detected Bundle ID: %@";
+"status.detected_bundle_id_no_profile" = "Detected Bundle ID: %@ (no matching profile found — click Auto Fetch to download via Xcode)";
+"status.refreshed_profiles" = "Refreshed provisioning profiles (%d found)";
+"status.fetching_profile_via_xcode" = "Fetching provisioning profile via Xcode (%@)...";
+"status.fetched_profile_with_device" = "Fetched provisioning profile: %@ (includes %@)";
+"status.fetched_profile_selected" = "Fetched and selected provisioning profile: %@ (%@)";
+"status.failed_auto_fetch" = "Failed to auto-fetch provisioning profile";
+"status.deleted_profile" = "Deleted provisioning profile: %@";
+"status.refreshing_devices" = "Refreshing connected iOS devices...";
+"status.found_devices.one" = "Found %d connected iOS device";
+"status.found_devices.other" = "Found %d connected iOS devices";
+"status.target_device" = "Target install device: %@";
+"status.no_target_device" = "No target device selected";
+"status.installing_app_to_device" = "Installing %@ to %@...";
+"status.installed_app_to_device" = "Installed %@ to %@";
+"status.device_install_failed" = "Device install failed";
+"status.inspecting_files.one" = "Inspecting %d file...";
+"status.inspecting_files.other" = "Inspecting %d files...";
+"status.loaded_item" = "Loaded %@ (%@)";
+"status.refreshing_item" = "Refreshing %@...";
+"status.refreshed_item" = "Refreshed %@ (%@)";
+
+/* Fetcher */
+"fetcher.xcode_not_found" = "Full Xcode installation not found (Command Line Tools alone cannot perform automatic provisioning). Please install Xcode and sign in with your Apple Developer account.";
+"fetcher.workspace_creation_failed" = "Failed to create temporary project: %@";
+"fetcher.profile_not_found_after_fetch" = "xcodebuild finished, but no matching provisioning profile was found in the local Provisioning Profiles directory.";
+"fetcher.empty_bundle_id" = "Bundle ID cannot be empty.";
+"fetcher.empty_team_id" = "Team ID cannot be empty.";
+"fetcher.generating_temp_project" = "Generating temporary project for automatic provisioning...";
+"fetcher.fetching_profile" = "Fetching provisioning profile via Xcode (%@)...";
+"fetcher.registering_device_and_fetching" = "Registering device and fetching provisioning profile (%@)...";
+"fetcher.auto_fetch_failed_summary" = "Failed to auto-fetch provisioning profile via Xcode:\n%@";
+"fetcher.app_file_not_found" = "App file not found: %@";
+"fetcher.no_target_device" = "No target device selected.";
+"fetcher.installing_to_device" = "Installing %@ to device...";
+"fetcher.install_failed_summary" = "Failed to install app to device:\n%@";

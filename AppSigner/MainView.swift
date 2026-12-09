@@ -54,8 +54,8 @@ class ProfileMenuItemView: NSView {
 
         deleteButton.isBordered = false
         deleteButton.bezelStyle = .inline
-        deleteButton.toolTip = "Delete provisioning profile"
-        if #available(macOS 11.0, *), let trashImage = NSImage(systemSymbolName: "trash", accessibilityDescription: "Delete") {
+        deleteButton.toolTip = L10n.Profile.deleteTooltip
+        if #available(macOS 11.0, *), let trashImage = NSImage(systemSymbolName: "trash", accessibilityDescription: L10n.Common.delete) {
             deleteButton.image = trashImage
             deleteButton.imagePosition = .imageOnly
             deleteButton.contentTintColor = .secondaryLabelColor
@@ -276,7 +276,7 @@ class IPALibraryCellView: NSTableCellView {
         iconView.alphaValue = item.signingStatus == .signed ? 1.0 : 0.85
         titleLabel.stringValue = item.displayName
         subtitleLabel.stringValue = item.bundleID ?? item.filePath.lastPathComponent
-        let missingSuffix = item.fileExists ? "" : " · Missing"
+        let missingSuffix = item.fileExists ? "" : L10n.Library.cellMissingSuffix
         metaLabel.stringValue = "v\(item.versionSummary) · \(item.formattedFileSize)\(missingSuffix)"
         metaLabel.textColor = item.fileExists ? DSColor.onSurfaceVariant : DSColor.error
         statusBadge.configure(
@@ -528,13 +528,13 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             populateConnectedDevices(showStatus: false)
 
             reloadLibraryData(selectingID: libraryStore.items.first?.id)
-            setStatus("Ready")
+            setStatus(L10n.Status.ready, level: .success)
             if checkXcodeCLI() == false {
                 if #available(OSX 10.10, *) {
                     let _ = installXcodeCLI()
                 } else {
                     let alert = NSAlert()
-                    alert.messageText = "Please install the Xcode command line tools and re-launch this application."
+                    alert.messageText = L10n.Alert.xcodeCLIMissing
                     alert.runModal()
                 }
                 
@@ -571,36 +571,53 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         return tempTask.output.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
     }
     
-    @objc func setStatus(_ status: String){
-        if (!Thread.isMainThread){
-            DispatchQueue.main.sync{
-                setStatus(status)
+    @objc func setStatus(_ status: String) {
+        setStatus(status, level: inferStatusLevel(status))
+    }
+
+    func setStatus(_ status: String, level: StatusLevel) {
+        if !Thread.isMainThread {
+            DispatchQueue.main.sync {
+                setStatus(status, level: level)
             }
-        }
-        else{
+        } else {
             StatusLabel?.stringValue = status
-            let lower = status.lowercased()
-            if lower.hasPrefix("error") || lower.hasPrefix("unable") || lower.contains("failed") || lower.contains("expired") {
+            switch level {
+            case .error:
                 statusDotView?.layer?.backgroundColor = DSColor.error.cgColor
-            } else if lower.contains("signing") || lower.contains("codesigning") || lower.contains("installing") || lower.contains("extracting") || lower.contains("packaging") || lower.contains("fetching") || lower.contains("refreshing") || lower.contains("inspecting") {
+            case .progress:
                 statusDotView?.layer?.backgroundColor = DSColor.primaryContainer.cgColor
-            } else {
+            case .success:
                 statusDotView?.layer?.backgroundColor = DSColor.success.cgColor
             }
             Log.write(status)
         }
     }
-    
+
+    private func inferStatusLevel(_ status: String) -> StatusLevel {
+        let lower = status.lowercased()
+        if lower.hasPrefix("error") || lower.hasPrefix("unable") || lower.contains("failed") || lower.contains("expired")
+            || status.contains("失败") || status.contains("错误") || status.contains("无法") || status.contains("过期") || status.contains("无效") {
+            return .error
+        } else if lower.contains("signing") || lower.contains("codesigning") || lower.contains("installing")
+            || lower.contains("extracting") || lower.contains("packaging") || lower.contains("fetching")
+            || lower.contains("refreshing") || lower.contains("inspecting")
+            || status.contains("正在") {
+            return .progress
+        }
+        return .success
+    }
+
     @objc func populateProvisioningProfiles(){
         let zeroWidthSpace = "​"
         self.provisioningProfiles = ProvisioningProfile.getProfiles().sorted {
             ($0.name == $1.name && $0.created.timeIntervalSince1970 > $1.created.timeIntervalSince1970) || $0.name < $1.name
         }
-        setStatus("Found \(provisioningProfiles.count) Provisioning Profile\(provisioningProfiles.count>1 || provisioningProfiles.count<1 ? "s":"")")
+        setStatus(L10n.Status.foundProfiles(provisioningProfiles.count), level: .success)
         ProvisioningProfilesPopup.removeAllItems()
         ProvisioningProfilesPopup.addItems(withTitles: [
-            "Re-Sign Only",
-            "Choose Custom File",
+            L10n.Profile.resignOnly,
+            L10n.Profile.chooseCustom,
             "––––––––––––––––––––––"
         ])
         let formatter = DateFormatter()
@@ -624,7 +641,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 let menuItemIndex = profileIndex + 3
                 item.view = ProfileMenuItemView(
                     title: displayTitle,
-                    subtitle: "Expires: \(expiryStr)",
+                    subtitle: L10n.Profile.expiresShort(expiryStr),
                     width: menuWidth,
                     onSelect: { [weak self] in
                         guard let self = self else { return }
@@ -640,16 +657,16 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 let toolTipItems = [
                     "\(profile.name)",
                     "",
-                    "App ID: \(profile.appID)",
-                    "Team ID: \(profile.teamID)",
-                    "Created: \(formatter.string(from: profile.created as Date))",
-                    "Expires: \(formatter.string(from: profile.expires as Date))",
-                    "File: \(profile.filename)"
+                    L10n.Profile.tooltipAppID(profile.appID),
+                    L10n.Profile.tooltipTeamID(profile.teamID),
+                    L10n.Profile.tooltipCreated(formatter.string(from: profile.created as Date)),
+                    L10n.Profile.tooltipExpires(formatter.string(from: profile.expires as Date)),
+                    L10n.Profile.tooltipFile(profile.filename)
                 ]
                 item.toolTip = toolTipItems.joined(separator: "\n")
-                setStatus("Added profile \(profile.appID), expires (\(formatter.string(from: profile.expires as Date)))")
+                setStatus(L10n.Status.addedProfile(appID: profile.appID, expires: formatter.string(from: profile.expires as Date)), level: .success)
             } else {
-                setStatus("Skipped profile \(profile.appID), expired (\(formatter.string(from: profile.expires as Date)))")
+                setStatus(L10n.Status.skippedProfile(appID: profile.appID, expires: formatter.string(from: profile.expires as Date)), level: .success)
             }
         }
         self.provisioningProfiles = newProfiles
@@ -693,10 +710,10 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
     
     @objc func showCodesignCertsErrorAlert(){
         let alert = NSAlert()
-        alert.messageText = "No codesigning certificates found"
-        alert.informativeText = "I can attempt to fix this automatically, would you like me to try?"
-        alert.addButton(withTitle: "Yes")
-        alert.addButton(withTitle: "No")
+        alert.messageText = L10n.Alert.noCertsTitle
+        alert.informativeText = L10n.Alert.noCertsMessage
+        alert.addButton(withTitle: L10n.Common.yes)
+        alert.addButton(withTitle: L10n.Common.no)
         if alert.runModal() == NSApplication.ModalResponse.alertFirstButtonReturn {
             if let tempFolder = makeTempFolder() {
                 iASShared.fixSigning(tempFolder)
@@ -708,9 +725,9 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
     
     @objc func showNewEntitlementsPathErrorAlert(){
         let alert = NSAlert()
-        alert.messageText = "Entitlements file not found"
-        alert.informativeText = "Please enter a valid path to an entitlements file."
-        alert.addButton(withTitle: "OK")
+        alert.messageText = L10n.Alert.entitlementsNotFoundTitle
+        alert.informativeText = L10n.Alert.entitlementsNotFoundMessage
+        alert.addButton(withTitle: L10n.Common.ok)
         alert.runModal()
     }
     
@@ -718,10 +735,10 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         self.allCodesigningCerts = getCodesigningCertItems()
         self.codesigningCerts = self.allCodesigningCerts.map { $0.name }
         
-        setStatus("Found \(self.allCodesigningCerts.count) Codesigning Certificate\(self.allCodesigningCerts.count>1 || self.allCodesigningCerts.count<1 ? "s":"")")
+        setStatus(L10n.Status.foundCerts(self.allCodesigningCerts.count), level: .success)
         if self.allCodesigningCerts.count > 0 {
             for cert in self.allCodesigningCerts {
-                setStatus("Added signing certificate \"\(cert.name)\"")
+                setStatus(L10n.Status.addedCert(cert.name), level: .success)
             }
             updateCodesigningCerts(for: self.selectedProfile)
         } else {
@@ -786,16 +803,17 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
 
         for cert in matchingCerts {
             let item = NSMenuItem(title: cert.name, action: nil, keyEquivalent: "")
-            item.toolTip = "Matches selected Provisioning Profile\nSHA-1: \(cert.sha1)"
+            item.toolTip = L10n.Profile.matchesCertTooltip(cert.sha1)
             CodesigningCertsPopup.menu?.addItem(item)
         }
 
         let menuFont = NSFont.menuFont(ofSize: 0)
         for cert in mismatchedCerts {
-            let plainTitle = "[Mismatch] \(cert.name)"
+            let mismatchPrefix = L10n.Profile.mismatchPrefix
+            let plainTitle = "\(mismatchPrefix)\(cert.name)"
             let item = NSMenuItem(title: plainTitle, action: nil, keyEquivalent: "")
             let attributed = NSMutableAttributedString(
-                string: "[Mismatch] ",
+                string: mismatchPrefix,
                 attributes: [
                     .foregroundColor: NSColor.systemRed,
                     .font: menuFont
@@ -809,7 +827,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 ]
             ))
             item.attributedTitle = attributed
-            item.toolTip = "Does not match selected Provisioning Profile\nSHA-1: \(cert.sha1)"
+            item.toolTip = L10n.Profile.mismatchCertTooltip(cert.sha1)
             CodesigningCertsPopup.menu?.addItem(item)
         }
 
@@ -826,12 +844,12 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             }
             CodesigningCertsPopup.selectItem(at: targetIndex)
             let matched = matchingCerts[targetIndex]
-            setStatus("Selected provisioning profile \(profile.appID) (matched certificate: \(matched.name))")
+            setStatus(L10n.Status.selectedProfileMatched(appID: profile.appID, certName: matched.name), level: .success)
         } else {
             if !displayedCodesigningCerts.isEmpty {
                 CodesigningCertsPopup.selectItem(at: 0)
             }
-            setStatus("Selected provisioning profile \(profile.appID) (no matching signing certificate found)")
+            setStatus(L10n.Status.selectedProfileUnmatched(profile.appID), level: .success)
         }
     }
     
@@ -840,13 +858,13 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             if profile.expires.timeIntervalSince1970 < Date().timeIntervalSince1970 {
                 self.selectedProfile = nil
                 ProvisioningProfilesPopup.selectItem(at: 0)
-                setStatus("Provisioning profile expired")
+                setStatus(L10n.Status.profileExpired, level: .error)
                 chooseProvisioningProfile(ProvisioningProfilesPopup)
                 return
             }
             self.selectedProfile = profile
             self.profileFilename = profile.filename
-            setStatus("Selected provisioning profile \(profile.appID)")
+            setStatus(L10n.Status.selectedProfile(profile.appID), level: .success)
             if profile.appID.firstIndex(of: "*") == nil {
                 // Not a wildcard profile
                 NewApplicationIDTextField.stringValue = profile.appID
@@ -862,7 +880,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         } else {
             self.selectedProfile = nil
             ProvisioningProfilesPopup.selectItem(at: 0)
-            setStatus("Invalid provisioning profile")
+            setStatus(L10n.Status.invalidProfile, level: .error)
             chooseProvisioningProfile(ProvisioningProfilesPopup)
         }
     }
@@ -1001,7 +1019,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             Log.write("Deleting: \(tempFolder)")
             try fileManager.removeItem(atPath: tempFolder)
         } catch let error as NSError {
-            setStatus("Unable to delete temp folder")
+            setStatus(L10n.Status.unableDeleteTemp, level: .error)
             Log.write(error.localizedDescription)
         }
         controlsEnabled(true)
@@ -1038,7 +1056,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             do {
                 try fileManager.moveItem(at: location, to: URL(fileURLWithPath: downloadPath))
             } catch let error as NSError {
-                setStatus("Unable to move downloaded file")
+                setStatus(L10n.Status.unableMoveDownload, level: .error)
                 Log.write(error.localizedDescription)
             }
         }
@@ -1107,10 +1125,10 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             
             if (codesignTask.output.contains("ambiguous")) {
                 let alert = NSAlert()
-                alert.messageText = "Codesign failed due to ambiguous certificates"
-                alert.informativeText = "\(codesignTask.output)\nOpen Keychain Access and remove the duplicate certificates."
+                alert.messageText = L10n.Alert.ambiguousCertsTitle
+                alert.informativeText = L10n.Alert.ambiguousCertsMessage(codesignTask.output)
                 alert.alertStyle = .warning
-                alert.addButton(withTitle: "OK")
+                alert.addButton(withTitle: L10n.Common.ok)
                 alert.runModal()
             }
         }
@@ -1257,7 +1275,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 return false
             }
         } else {
-            setStatus("Error testing codesign")
+            setStatus(L10n.Status.errorTestingCodesign, level: .error)
         }
         return nil
     }
@@ -1346,7 +1364,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         
         // Check signing certificate selection
         if signingCertificate == nil {
-            setStatus("No signing certificate selected")
+            setStatus(L10n.Status.noCertSelected, level: .error)
             return
         }
         
@@ -1355,9 +1373,9 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         if !inputStartsWithHTTP && !fileManager.fileExists(atPath: inputFile, isDirectory: &inputIsDirectory){
             DispatchQueue.main.async(execute: {
                 let alert = NSAlert()
-                alert.messageText = "Input file not found"
-                alert.addButton(withTitle: "OK")
-                alert.informativeText = "The file \(inputFile) could not be found"
+                alert.messageText = L10n.Alert.inputNotFoundTitle
+                alert.addButton(withTitle: L10n.Common.ok)
+                alert.informativeText = L10n.Alert.inputNotFoundMessage(inputFile)
                 alert.runModal()
                 self.controlsEnabled(true)
             })
@@ -1369,7 +1387,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         if let tmpFolder = makeTempFolder() {
             tempFolder = tmpFolder
         } else {
-            setStatus("Error creating temp folder")
+            setStatus(L10n.Status.errorCreatingTemp, level: .error)
             return
         }
         let workingDirectory = tempFolder.stringByAppendingPathComponent("out")
@@ -1387,18 +1405,18 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             if let codesignResult = self.testSigning(signingCertificate!, tempFolder: tempFolder) {
                 if codesignResult == false {
                     let alert = NSAlert()
-                    alert.messageText = "Codesigning error"
-                    alert.addButton(withTitle: "Yes")
-                    alert.addButton(withTitle: "No")
-                    alert.informativeText = "You appear to have a error with your codesigning certificate, do you want me to try and fix the problem?"
+                    alert.messageText = L10n.Alert.codesignErrorTitle
+                    alert.addButton(withTitle: L10n.Common.yes)
+                    alert.addButton(withTitle: L10n.Common.no)
+                    alert.informativeText = L10n.Alert.codesignErrorMessage
                     let response = alert.runModal()
                     if response == NSApplication.ModalResponse.alertFirstButtonReturn {
                         iASShared.fixSigning(tempFolder)
                         if self.testSigning(signingCertificate!, tempFolder: tempFolder) == false {
                             let errorAlert = NSAlert()
-                            errorAlert.messageText = "Unable to Fix"
-                            errorAlert.addButton(withTitle: "OK")
-                            errorAlert.informativeText = "I was unable to automatically resolve your codesigning issue ☹\n\nIf you have previously trusted your certificate using Keychain, please set the Trust setting back to the system default."
+                            errorAlert.messageText = L10n.Alert.unableToFixTitle
+                            errorAlert.addButton(withTitle: L10n.Common.ok)
+                            errorAlert.informativeText = L10n.Alert.unableToFixMessage
                             errorAlert.runModal()
                             continueSigning = false
                             return
@@ -1428,7 +1446,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         do {
             try fileManager.createDirectory(atPath: eggDirectory, withIntermediateDirectories: true, attributes: nil)
         } catch let error as NSError {
-            setStatus("Error creating egg temp directory")
+            setStatus(L10n.Status.errorCreatingEggDir, level: .error)
             Log.write(error.localizedDescription)
             cleanup(tempFolder); return
         }
@@ -1445,7 +1463,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 downloading = true
                 
                 let downloadTask = defaultSession.downloadTask(with: url)
-                setStatus("Downloading file")
+                setStatus(L10n.Status.downloadingFile, level: .progress)
                 DispatchQueue.main.async {
                     self.downloadProgress.isHidden = false
                 }
@@ -1458,7 +1476,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 usleep(100000)
             }
             if downloadError != nil {
-                setStatus("Error downloading file, \(downloadError!.localizedDescription.lowercased())")
+                setStatus(L10n.Status.errorDownloadingFile(downloadError!.localizedDescription.lowercased()), level: .error)
                 cleanup(tempFolder); return
             } else {
                 inputFile = downloadPath
@@ -1474,11 +1492,11 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 
                 try fileManager.createDirectory(atPath: debPath, withIntermediateDirectories: true, attributes: nil)
                 try fileManager.createDirectory(atPath: workingDirectory, withIntermediateDirectories: true, attributes: nil)
-                setStatus("Extracting deb file")
+                setStatus(L10n.Status.extractingDeb, level: .progress)
                 let debTask = Process().execute(arPath, workingDirectory: debPath, arguments: ["-x", inputFile])
                 Log.write(debTask.output)
                 if debTask.status != 0 {
-                    setStatus("Error processing deb file")
+                    setStatus(L10n.Status.errorProcessingDeb, level: .error)
                     cleanup(tempFolder); return
                 }
                 
@@ -1487,7 +1505,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                     let dataPath = debPath.stringByAppendingPathComponent("data.\(tarFormat)")
                     if fileManager.fileExists(atPath: dataPath){
                         
-                        setStatus("Unpacking data.\(tarFormat)")
+                        setStatus(L10n.Status.unpackingData(tarFormat), level: .progress)
                         let tarTask = Process().execute(tarPath, workingDirectory: debPath, arguments: ["-xf",dataPath])
                         Log.write(tarTask.output)
                         if tarTask.status == 0 {
@@ -1497,7 +1515,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                     }
                 }
                 if !tarUnpacked {
-                    setStatus("Error unpacking data.tar")
+                    setStatus(L10n.Status.errorUnpackingData, level: .error)
                     cleanup(tempFolder); return
                 }
               
@@ -1509,7 +1527,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
               try fileManager.moveItem(atPath: sourcePath, toPath: payloadDirectory)
                 
             } catch {
-                setStatus("Error processing deb file")
+                setStatus(L10n.Status.errorProcessingDeb, level: .error)
                 cleanup(tempFolder); return
             }
             
@@ -1517,55 +1535,55 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             //MARK: --Unzip ipa
             do {
                 try fileManager.createDirectory(atPath: workingDirectory, withIntermediateDirectories: true, attributes: nil)
-                setStatus("Extracting ipa file")
+                setStatus(L10n.Status.extractingIPA, level: .progress)
                 
                 let unzipTask = self.unzip(inputFile, outputPath: workingDirectory)
                 if unzipTask.status != 0 {
-                    setStatus("Error extracting ipa file")
+                    setStatus(L10n.Status.errorExtractingIPA, level: .error)
                     cleanup(tempFolder); return
                 }
             } catch {
-                setStatus("Error extracting ipa file")
+                setStatus(L10n.Status.errorExtractingIPA, level: .error)
                 cleanup(tempFolder); return
             }
             
         case "app", "appex":
             //MARK: --Copy app bundle
             if !inputIsDirectory.boolValue {
-                setStatus("Unsupported input file")
+                setStatus(L10n.Status.unsupportedInput, level: .error)
                 cleanup(tempFolder); return
             }
             do {
                 try fileManager.createDirectory(atPath: payloadDirectory, withIntermediateDirectories: true, attributes: nil)
-                setStatus("Copying app to payload directory")
+                setStatus(L10n.Status.copyingAppToPayload, level: .progress)
                 try fileManager.copyItem(atPath: inputFile, toPath: payloadDirectory.stringByAppendingPathComponent(inputFile.lastPathComponent))
             } catch {
-                setStatus("Error copying app to payload directory")
+                setStatus(L10n.Status.errorCopyingApp, level: .error)
                 cleanup(tempFolder); return
             }
             
         case "xcarchive":
             //MARK: --Copy app bundle from xcarchive
             if !inputIsDirectory.boolValue {
-                setStatus("Unsupported input file")
+                setStatus(L10n.Status.unsupportedInput, level: .error)
                 cleanup(tempFolder); return
             }
             do {
                 try fileManager.createDirectory(atPath: workingDirectory, withIntermediateDirectories: true, attributes: nil)
-                setStatus("Copying app to payload directory")
+                setStatus(L10n.Status.copyingAppToPayload, level: .progress)
                 try fileManager.copyItem(atPath: inputFile.stringByAppendingPathComponent("Products/Applications/"), toPath: payloadDirectory)
             } catch {
-                setStatus("Error copying app to payload directory")
+                setStatus(L10n.Status.errorCopyingApp, level: .error)
                 cleanup(tempFolder); return
             }
             
         default:
-            setStatus("Unsupported input file")
+            setStatus(L10n.Status.unsupportedInput, level: .error)
             cleanup(tempFolder); return
         }
         
         if !fileManager.fileExists(atPath: payloadDirectory){
-            setStatus("Payload directory doesn't exist")
+            setStatus(L10n.Status.payloadMissing, level: .error)
             cleanup(tempFolder); return
         }
         
@@ -1591,20 +1609,20 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 //MARK: Copy Provisioning Profile
                 if provisioningFile != nil {
                     if fileManager.fileExists(atPath: appBundleProvisioningFilePath) {
-                        setStatus("Deleting embedded.mobileprovision")
+                        setStatus(L10n.Status.deletingEmbeddedProfile, level: .progress)
                         do {
                             try fileManager.removeItem(atPath: appBundleProvisioningFilePath)
                         } catch let error as NSError {
-                            setStatus("Error deleting embedded.mobileprovision")
+                            setStatus(L10n.Status.errorDeletingEmbeddedProfile, level: .error)
                             Log.write(error.localizedDescription)
                             cleanup(tempFolder); return
                         }
                     }
-                    setStatus("Copying provisioning profile to app bundle")
+                    setStatus(L10n.Status.copyingProfile, level: .progress)
                     do {
                         try fileManager.copyItem(atPath: provisioningFile!, toPath: appBundleProvisioningFilePath)
                     } catch let error as NSError {
-                        setStatus("Error copying provisioning profile")
+                        setStatus(L10n.Status.errorCopyingProfile, level: .error)
                         Log.write(error.localizedDescription)
                         cleanup(tempFolder); return
                     }
@@ -1614,7 +1632,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 
                 //MARK: Generate entitlements.plist
                 if provisioningFile != nil || useAppBundleProfile {
-                    setStatus("Parsing entitlements")
+                    setStatus(L10n.Status.parsingEntitlements, level: .progress)
                     
                     if var profile = ProvisioningProfile(filename: useAppBundleProfile ? appBundleProvisioningFilePath : provisioningFile!){
                         if shouldSkipGetTaskAllow {
@@ -1630,7 +1648,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                                 profile.update(trueAppID: existingBundleID)
                             }
                         } else if hasNewAppID, newApplicationID != profile.appID {
-                            setStatus("Unable to change App ID to \(newApplicationID), provisioning profile won't allow it")
+                            setStatus(L10n.Status.cannotChangeAppID(newApplicationID), level: .error)
                             cleanup(tempFolder)
                             return
                         }
@@ -1640,16 +1658,16 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                             Log.write("–––––––––––––––––––––––")
                             do {
                                 try entitlements.write(toFile: entitlementsPlist, atomically: false, encoding: .utf8)
-                                setStatus("Saved entitlements to \(entitlementsPlist)")
+                                setStatus(L10n.Status.savedEntitlements(entitlementsPlist), level: .success)
                             } catch let error as NSError {
-                                setStatus("Error writing entitlements.plist, \(error.localizedDescription)")
+                                setStatus(L10n.Status.errorWritingEntitlements(error.localizedDescription), level: .error)
                             }
                         } else {
-                            setStatus("Unable to read entitlements from provisioning profile")
+                            setStatus(L10n.Status.unableReadEntitlements, level: .error)
                             warnings += 1
                         }
                     } else {
-                        setStatus("Unable to parse provisioning profile, it may be corrupt")
+                        setStatus(L10n.Status.unableParseProfile, level: .error)
                         warnings += 1
                     }
                     
@@ -1672,7 +1690,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                             let appexPlist = appexFile.stringByAppendingPathComponent("Info.plist")
                             if let appexBundleID = getPlistKey(appexPlist, keyName: "CFBundleIdentifier"){
                                 let newAppexID = "\(newApplicationID)\(appexBundleID.substring(from: oldAppID.endIndex))"
-                                setStatus("Changing \(appexFile) id to \(newAppexID)")
+                                setStatus(L10n.Status.changingPluginID(file: appexFile, newID: newAppexID), level: .progress)
                                 _ = setPlistKey(appexPlist, keyName: "CFBundleIdentifier", value: newAppexID)
                             }
                             if Process().execute(defaultsPath, workingDirectory: nil, arguments: ["read", appexPlist,"WKCompanionAppBundleIdentifier"]).status == 0 {
@@ -1692,10 +1710,10 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                         recursiveDirectorySearch(appBundlePath, extensions: ["appex"], found: changeAppexID)
                     }
                     
-                    setStatus("Changing App ID to \(newApplicationID)")
+                    setStatus(L10n.Status.changingAppID(newApplicationID), level: .progress)
                     let IDChangeTask = setPlistKey(appBundleInfoPlist, keyName: "CFBundleIdentifier", value: newApplicationID)
                     if IDChangeTask.status != 0 {
-                        setStatus("Error changing App ID")
+                        setStatus(L10n.Status.errorChangingAppID, level: .error)
                         Log.write(IDChangeTask.output)
                         cleanup(tempFolder); return
                     }
@@ -1703,10 +1721,10 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 
                 //MARK: Change Display Name
                 if newDisplayName != "" {
-                    setStatus("Changing Display Name to \(newDisplayName))")
+                    setStatus(L10n.Status.changingDisplayName(newDisplayName), level: .progress)
                     let displayNameChangeTask = Process().execute(defaultsPath, workingDirectory: nil, arguments: ["write",appBundleInfoPlist,"CFBundleDisplayName", newDisplayName])
                     if displayNameChangeTask.status != 0 {
-                        setStatus("Error changing display name")
+                        setStatus(L10n.Status.errorChangingDisplayName, level: .error)
                         Log.write(displayNameChangeTask.output)
                         cleanup(tempFolder); return
                     }
@@ -1714,10 +1732,10 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 
                 //MARK: Change Version
                 if newVersion != "" {
-                    setStatus("Changing Version to \(newVersion)")
+                    setStatus(L10n.Status.changingVersion(newVersion), level: .progress)
                     let versionChangeTask = Process().execute(defaultsPath, workingDirectory: nil, arguments: ["write",appBundleInfoPlist,"CFBundleVersion", newVersion])
                     if versionChangeTask.status != 0 {
-                        setStatus("Error changing version")
+                        setStatus(L10n.Status.errorChangingVersion, level: .error)
                         Log.write(versionChangeTask.output)
                         cleanup(tempFolder); return
                     }
@@ -1725,10 +1743,10 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 
                 //MARK: Change Short Version
                 if newShortVersion != "" {
-                    setStatus("Changing Short Version to \(newShortVersion)")
+                    setStatus(L10n.Status.changingShortVersion(newShortVersion), level: .progress)
                     let shortVersionChangeTask = Process().execute(defaultsPath, workingDirectory: nil, arguments: ["write",appBundleInfoPlist,"CFBundleShortVersionString", newShortVersion])
                     if shortVersionChangeTask.status != 0 {
-                        setStatus("Error changing short version")
+                        setStatus(L10n.Status.errorChangingShortVersion, level: .error)
                         Log.write(shortVersionChangeTask.output)
                         cleanup(tempFolder); return
                     }
@@ -1753,12 +1771,13 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                     }
                     
                     func beforeFunc(_ file: String, certificate: String, entitlements: String?){
-                            setStatus("Codesigning \(shortName(file, payloadDirectory: payloadDirectory))\(useEntitlements ? " with entitlements":"")")
+                        let name = shortName(file, payloadDirectory: payloadDirectory)
+                        setStatus(useEntitlements ? L10n.Status.codesigningFileWithEntitlements(name) : L10n.Status.codesigningFile(name), level: .progress)
                     }
                     
                     func afterFunc(_ file: String, certificate: String, entitlements: String?, codesignOutput: AppSignerTaskOutput){
                         if codesignOutput.status != 0 {
-                            setStatus("Error codesigning \(shortName(file, payloadDirectory: payloadDirectory))")
+                            setStatus(L10n.Status.errorCodesigningFile(shortName(file, payloadDirectory: payloadDirectory)), level: .error)
                             Log.write(codesignOutput.output)
                             warnings += 1
                         }
@@ -1778,14 +1797,14 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                     
                     let currentEggPath = eggDirectory.stringByAppendingPathComponent("egg\(eggCount)")
                     let shortName = eggFile.substring(from: payloadDirectory.endIndex)
-                    setStatus("Extracting \(shortName)")
+                    setStatus(L10n.Status.extractingEgg(shortName), level: .progress)
                     if self.unzip(eggFile, outputPath: currentEggPath).status != 0 {
                         Log.write("Error extracting \(shortName)")
                         return
                     }
                     recursiveDirectorySearch(currentEggPath, extensions: ["egg"], found: signEgg)
                     recursiveDirectorySearch(currentEggPath, extensions: signableExtensions, found: eggSigningFunction)
-                    setStatus("Compressing \(shortName)")
+                    setStatus(L10n.Status.compressingEgg(shortName), level: .progress)
                     _ = self.zip(currentEggPath, outputFile: eggFile)                    
                 }
                 
@@ -1803,12 +1822,12 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 //MARK: Codesigning - Verification
                 let verificationTask = Process().execute(codesignPath, workingDirectory: nil, arguments: ["-v", "--deep", "--strict", appBundlePath])
                 if verificationTask.status != 0 {
-                    self.setStatus("Error verifying code signature")
+                    self.setStatus(L10n.Status.errorVerifyingSignature, level: .error)
                     Log.write(verificationTask.output)
                     DispatchQueue.main.async(execute: {
                         let alert = NSAlert()
-                        alert.addButton(withTitle: "OK")
-                        alert.messageText = "Error verifying code signature!"
+                        alert.addButton(withTitle: L10n.Common.ok)
+                        alert.messageText = L10n.Alert.verifyFailedTitle
                         alert.informativeText = verificationTask.output
                         alert.alertStyle = .critical
                         alert.runModal()
@@ -1817,7 +1836,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 }
             }
         } catch let error as NSError {
-            setStatus("Error listing files in payload directory")
+            setStatus(L10n.Status.errorListingPayload, level: .error)
             Log.write(error.localizedDescription)
             cleanup(tempFolder); return
         }
@@ -1828,7 +1847,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             do {
                 try fileManager.removeItem(atPath: outputFile!)
             } catch let error as NSError {
-                setStatus("Error deleting output file")
+                setStatus(L10n.Status.errorDeletingOutput, level: .error)
                 Log.write(error.localizedDescription)
                 cleanup(tempFolder)
                 return
@@ -1837,16 +1856,16 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
 
         switch outputFile?.pathExtension.lowercased() {
         case "ipa":
-            setStatus("Packaging IPA")
+            setStatus(L10n.Status.packagingIPA, level: .progress)
             let zipTask = self.zip(workingDirectory, outputFile: outputFile!)
             if zipTask.status != 0 {
-                setStatus("Error packaging IPA")
+                setStatus(L10n.Status.errorPackagingIPA, level: .error)
             }
         case "appex":
             do {
                 try fileManager.copyItem(atPath: payloadDirectory.stringByAppendingPathComponent(inputFile.lastPathComponent), toPath: outputFile!)
             } catch let error as NSError {
-                setStatus("Error copying appex bundle to \(outputFile!)")
+                setStatus(L10n.Status.errorCopyingAppex(outputFile!), level: .error)
                 Log.write(error.localizedDescription)
             }
         default:
@@ -1893,28 +1912,28 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 at: signedOutput,
                 toDeviceUDID: device.udid,
                 statusHandler: { msg in
-                    self.setStatus(msg)
+                    self.setStatus(msg, level: .progress)
                 }
             )
             controlsEnabled(true)
             switch installResult {
             case .success:
-                setStatus("Done! Installed to \(device.name) (output at \(signedOutput))")
+                setStatus(L10n.Status.doneInstalled(deviceName: device.name, outputPath: signedOutput), level: .success)
             case .failure(let error):
-                setStatus("Signed successfully, but install to \(device.name) failed")
+                setStatus(L10n.Status.signedInstallFailed(device.name), level: .error)
                 DispatchQueue.main.async {
                     let errAlert = NSAlert()
                     errAlert.alertStyle = .warning
-                    errAlert.messageText = "Device Install Failed"
-                    errAlert.informativeText = "Signed IPA saved to \(signedOutput), but installation failed:\n\n\(error.localizedDescription)"
-                    errAlert.addButton(withTitle: "OK")
+                    errAlert.messageText = L10n.Alert.deviceInstallFailedTitle
+                    errAlert.informativeText = L10n.Alert.deviceInstallPartialMessage(outputPath: signedOutput, error: error.localizedDescription)
+                    errAlert.addButton(withTitle: L10n.Common.ok)
                     errAlert.runModal()
                 }
             }
         } else {
             //MARK: Cleanup
             cleanup(tempFolder)
-            setStatus("Done, output at \(outputFile!)")
+            setStatus(L10n.Status.doneOutput(outputFile!), level: .success)
         }
     }
 
@@ -1994,9 +2013,9 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                     profile.appID == bundleID || (profile.appID.hasSuffix("*") && bundleID.hasPrefix(String(profile.appID.dropLast())))
                 }
                 if hasMatchingProfile {
-                    self.setStatus("Detected Bundle ID: \(bundleID)")
+                    self.setStatus(L10n.Status.detectedBundleID(bundleID), level: .success)
                 } else {
-                    self.setStatus("Detected Bundle ID: \(bundleID) (no matching profile found — click Auto Fetch to download via Xcode)")
+                    self.setStatus(L10n.Status.detectedBundleIDNoProfile(bundleID), level: .success)
                 }
             }
         }
@@ -2010,7 +2029,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             ProvisioningProfilesPopup.selectItem(at: idx + 3)
             checkProfileID(provisioningProfiles[idx])
         }
-        setStatus("Refreshed provisioning profiles (\(provisioningProfiles.count) found)")
+        setStatus(L10n.Status.refreshedProfiles(provisioningProfiles.count), level: .success)
     }
 
     @IBAction func doAutoFetchProfile(_ sender: AnyObject) {
@@ -2060,24 +2079,24 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         let connectedDevices = XcodeProvisioningFetcher.listConnectedIOSDevices()
 
         let alert = NSAlert()
-        alert.messageText = "Auto Fetch Provisioning Profile"
-        alert.informativeText = "Bundle ID is pre-filled from the input file (editable). If a connected iOS device is selected, Xcode will automatically register it and include it in the profile."
-        alert.addButton(withTitle: "Fetch")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = L10n.AutoFetch.title
+        alert.informativeText = L10n.AutoFetch.message
+        alert.addButton(withTitle: L10n.AutoFetch.fetchButton)
+        alert.addButton(withTitle: L10n.Common.cancel)
 
         let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 440, height: 100))
 
-        let bundleLabel = NSTextField(labelWithString: "Bundle ID:")
+        let bundleLabel = NSTextField(labelWithString: L10n.AutoFetch.bundleIDLabel)
         bundleLabel.alignment = .right
         bundleLabel.frame = NSRect(x: 0, y: 72, width: 76, height: 20)
         accessory.addSubview(bundleLabel)
 
         let bundleField = NSTextField(frame: NSRect(x: 84, y: 70, width: 352, height: 24))
         bundleField.stringValue = initialBundleID
-        bundleField.placeholderString = "e.g. com.example.myapp"
+        bundleField.placeholderString = L10n.AutoFetch.bundleIDPlaceholder
         accessory.addSubview(bundleField)
 
-        let teamLabel = NSTextField(labelWithString: "Team ID:")
+        let teamLabel = NSTextField(labelWithString: L10n.AutoFetch.teamIDLabel)
         teamLabel.alignment = .right
         teamLabel.frame = NSRect(x: 0, y: 40, width: 76, height: 20)
         accessory.addSubview(teamLabel)
@@ -2091,16 +2110,16 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         if !teamEntries.isEmpty {
             teamCombo.selectItem(at: 0)
         }
-        teamCombo.placeholderString = "Select or enter 10-character Apple Team ID"
+        teamCombo.placeholderString = L10n.AutoFetch.teamIDPlaceholder
         accessory.addSubview(teamCombo)
 
-        let deviceLabel = NSTextField(labelWithString: "Device:")
+        let deviceLabel = NSTextField(labelWithString: L10n.AutoFetch.deviceLabel)
         deviceLabel.alignment = .right
         deviceLabel.frame = NSRect(x: 0, y: 8, width: 76, height: 20)
         accessory.addSubview(deviceLabel)
 
         let devicePopup = NSPopUpButton(frame: NSRect(x: 82, y: 5, width: 356, height: 26), pullsDown: false)
-        devicePopup.addItem(withTitle: "None (generic/platform=iOS)")
+        devicePopup.addItem(withTitle: L10n.AutoFetch.deviceNone)
         for device in connectedDevices {
             devicePopup.addItem(withTitle: device.displayTitle)
         }
@@ -2125,9 +2144,9 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
 
         if targetBundleID.isEmpty || targetTeamID.isEmpty {
             let warn = NSAlert()
-            warn.messageText = "Missing Information"
-            warn.informativeText = "Please enter a valid Bundle ID and Team ID."
-            warn.addButton(withTitle: "OK")
+            warn.messageText = L10n.AutoFetch.missingInfoTitle
+            warn.informativeText = L10n.AutoFetch.missingInfoMessage
+            warn.addButton(withTitle: L10n.Common.ok)
             warn.runModal()
             return
         }
@@ -2135,7 +2154,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         let customEntitlements = NewEntitlementsTextField?.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
 
         controlsEnabled(false)
-        setStatus("Fetching provisioning profile via Xcode (\(targetBundleID))...")
+        setStatus(L10n.Status.fetchingProfileViaXcode(targetBundleID), level: .progress)
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
@@ -2145,7 +2164,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 deviceUDID: selectedDevice?.udid,
                 entitlementsPath: customEntitlements,
                 statusHandler: { msg in
-                    self.setStatus(msg)
+                    self.setStatus(msg, level: .progress)
                 }
             )
 
@@ -2168,18 +2187,18 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                     }
                     self.lastAutoFilledBundleID = targetBundleID
                     if let device = selectedDevice, fetchedProfile.includesDevice(device.udid) {
-                        self.setStatus("Fetched provisioning profile: \(fetchedProfile.name) (includes \(device.name))")
+                        self.setStatus(L10n.Status.fetchedProfileWithDevice(name: fetchedProfile.name, deviceName: device.name), level: .success)
                     } else {
-                        self.setStatus("Fetched and selected provisioning profile: \(fetchedProfile.name) (\(fetchedProfile.appID))")
+                        self.setStatus(L10n.Status.fetchedProfileSelected(name: fetchedProfile.name, appID: fetchedProfile.appID), level: .success)
                     }
 
                 case .failure(let error):
-                    self.setStatus("Failed to auto-fetch provisioning profile")
+                    self.setStatus(L10n.Status.failedAutoFetch, level: .error)
                     let errAlert = NSAlert()
                     errAlert.alertStyle = .warning
-                    errAlert.messageText = "Auto Fetch Failed"
+                    errAlert.messageText = L10n.AutoFetch.failedTitle
                     errAlert.informativeText = error.localizedDescription
-                    errAlert.addButton(withTitle: "OK")
+                    errAlert.addButton(withTitle: L10n.Common.ok)
                     errAlert.runModal()
                 }
             }
@@ -2193,10 +2212,16 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
 
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = "Delete Provisioning Profile?"
-        alert.informativeText = "Name: \(profile.name)\nApp ID: \(profile.appID)\nTeam ID: \(profile.teamID)\nExpires: \(expiryStr)\nFile: \(profile.filename)\n\nThe file will be moved to Trash."
-        alert.addButton(withTitle: "Move to Trash")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = L10n.Profile.deleteConfirmTitle
+        alert.informativeText = L10n.Profile.deleteConfirmMessage(
+            name: profile.name,
+            appID: profile.appID,
+            teamID: profile.teamID,
+            expires: expiryStr,
+            filename: profile.filename
+        )
+        alert.addButton(withTitle: L10n.Profile.moveToTrash)
+        alert.addButton(withTitle: L10n.Common.cancel)
 
         guard alert.runModal() == .alertFirstButtonReturn else { return }
 
@@ -2209,9 +2234,9 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             } catch let removeError {
                 let errAlert = NSAlert()
                 errAlert.alertStyle = .critical
-                errAlert.messageText = "Delete Failed"
+                errAlert.messageText = L10n.Profile.deleteFailedTitle
                 errAlert.informativeText = removeError.localizedDescription
-                errAlert.addButton(withTitle: "OK")
+                errAlert.addButton(withTitle: L10n.Common.ok)
                 errAlert.runModal()
                 return
             }
@@ -2229,7 +2254,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             ProvisioningProfilesPopup.selectItem(at: idx + 3)
             checkProfileID(self.provisioningProfiles[idx])
         }
-        setStatus("Deleted provisioning profile: \(profile.name)")
+        setStatus(L10n.Status.deletedProfile(profile.name), level: .success)
     }
 
     @IBAction func doBrowse(_ sender: AnyObject) {
@@ -2274,7 +2299,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
     func populateConnectedDevices(showStatus: Bool = false) {
         let previousUDID = selectedInstallDevice()?.udid
         if showStatus {
-            setStatus("Refreshing connected iOS devices...")
+            setStatus(L10n.Status.refreshingDevices, level: .progress)
         }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let devices = XcodeProvisioningFetcher.listConnectedIOSDevices()
@@ -2282,7 +2307,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 guard let self = self, let popup = self.InstallDevicePopup else { return }
                 self.connectedDevices = devices
                 popup.removeAllItems()
-                popup.addItem(withTitle: "No Device Selected")
+                popup.addItem(withTitle: L10n.TopBar.noDeviceSelected)
                 for device in devices {
                     popup.addItem(withTitle: device.displayTitle)
                 }
@@ -2296,7 +2321,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 }
                 self.updateInstallButtonState()
                 if showStatus {
-                    self.setStatus("Found \(devices.count) connected iOS device\(devices.count == 1 ? "" : "s")")
+                    self.setStatus(L10n.Status.foundDevices(devices.count), level: .success)
                 }
             }
         }
@@ -2305,9 +2330,9 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
     @IBAction func chooseInstallDevice(_ sender: NSPopUpButton) {
         updateInstallButtonState()
         if let device = selectedInstallDevice() {
-            setStatus("Target install device: \(device.name)")
+            setStatus(L10n.Status.targetDevice(device.name), level: .success)
         } else {
-            setStatus("No target device selected")
+            setStatus(L10n.Status.noTargetDevice, level: .success)
         }
     }
 
@@ -2318,9 +2343,9 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
     @IBAction func doInstallToDevice(_ sender: AnyObject) {
         guard let device = selectedInstallDevice() else {
             let alert = NSAlert()
-            alert.messageText = "No Device Selected"
-            alert.informativeText = "Please select a connected iOS device in the top bar first."
-            alert.addButton(withTitle: "OK")
+            alert.messageText = L10n.Alert.noDeviceTitle
+            alert.informativeText = L10n.Alert.noDeviceMessage
+            alert.addButton(withTitle: L10n.Common.ok)
             alert.runModal()
             return
         }
@@ -2342,9 +2367,9 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
 
         guard let appPath = targetPath else {
             let alert = NSAlert()
-            alert.messageText = "No App to Install"
-            alert.informativeText = "Please select a signed app in the library or sign an app first."
-            alert.addButton(withTitle: "OK")
+            alert.messageText = L10n.Alert.noAppToInstallTitle
+            alert.informativeText = L10n.Alert.noAppToInstallMessage
+            alert.addButton(withTitle: L10n.Common.ok)
             alert.runModal()
             return
         }
@@ -2352,17 +2377,17 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         if let selected = selectedLibraryItem, selected.signingStatus != .signed {
             let confirm = NSAlert()
             confirm.alertStyle = .warning
-            confirm.messageText = selected.signingStatus == .expired ? "App Provisioning Profile Expired" : "App Is Not Signed"
-            confirm.informativeText = "\"\(selected.displayName)\" is marked as \(selected.signingStatus.displayTitle). Installing an unsigned or expired IPA to a non-jailbroken device will fail unless you sign it first.\n\nDo you still want to try installing?"
-            confirm.addButton(withTitle: "Install Anyway")
-            confirm.addButton(withTitle: "Cancel")
+            confirm.messageText = selected.signingStatus == .expired ? L10n.Alert.appExpiredTitle : L10n.Alert.appUnsignedTitle
+            confirm.informativeText = L10n.Alert.untrustedInstallMessage(appName: selected.displayName, status: selected.signingStatus.displayTitle)
+            confirm.addButton(withTitle: L10n.Alert.installAnyway)
+            confirm.addButton(withTitle: L10n.Common.cancel)
             if confirm.runModal() != .alertFirstButtonReturn {
                 return
             }
         }
 
         controlsEnabled(false)
-        setStatus("Installing \(appPath.lastPathComponent) to \(device.name)...")
+        setStatus(L10n.Status.installingAppToDevice(fileName: appPath.lastPathComponent, deviceName: device.name), level: .progress)
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
@@ -2370,21 +2395,21 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
                 at: appPath,
                 toDeviceUDID: device.udid,
                 statusHandler: { msg in
-                    self.setStatus(msg)
+                    self.setStatus(msg, level: .progress)
                 }
             )
             DispatchQueue.main.async {
                 self.controlsEnabled(true)
                 switch result {
                 case .success:
-                    self.setStatus("Installed \(appPath.lastPathComponent) to \(device.name)")
+                    self.setStatus(L10n.Status.installedAppToDevice(fileName: appPath.lastPathComponent, deviceName: device.name), level: .success)
                 case .failure(let error):
-                    self.setStatus("Device install failed")
+                    self.setStatus(L10n.Status.deviceInstallFailed, level: .error)
                     let errAlert = NSAlert()
                     errAlert.alertStyle = .warning
-                    errAlert.messageText = "Device Install Failed"
+                    errAlert.messageText = L10n.Alert.deviceInstallFailedTitle
                     errAlert.informativeText = error.localizedDescription
-                    errAlert.addButton(withTitle: "OK")
+                    errAlert.addButton(withTitle: L10n.Common.ok)
                     errAlert.runModal()
                 }
             }
@@ -2446,7 +2471,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         headerTitle.translatesAutoresizingMaskIntoConstraints = false
 
         BrowseButton = DSSecondaryButton(
-            title: "Import IPA",
+            title: L10n.TopBar.importIPA,
             symbolName: "plus",
             symbolTint: DSColor.primary,
             usesLowSurface: true,
@@ -2454,9 +2479,9 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             target: self,
             action: #selector(doBrowse(_:))
         )
-        BrowseButton.toolTip = "Import .ipa, .app, .appex, .xcarchive, or .deb files into the library"
+        BrowseButton.toolTip = L10n.TopBar.importIPATooltip
 
-        let deviceLabel = NSTextField(labelWithString: "Target Device")
+        let deviceLabel = NSTextField(labelWithString: L10n.TopBar.targetDevice)
         deviceLabel.font = DSFont.bodySm
         deviceLabel.textColor = DSColor.onSurfaceVariant
         deviceLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -2466,16 +2491,16 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         InstallDevicePopup.translatesAutoresizingMaskIntoConstraints = false
         InstallDevicePopup.target = self
         InstallDevicePopup.action = #selector(chooseInstallDevice(_:))
-        InstallDevicePopup.addItem(withTitle: "No Device Selected")
+        InstallDevicePopup.addItem(withTitle: L10n.TopBar.noDeviceSelected)
 
         RefreshDevicesButton = DSSecondaryButton(
             symbolName: "arrow.clockwise",
             usesLowSurface: true,
-            controlHeight: 25,
+            controlHeight: 24,
             target: self,
             action: #selector(doRefreshDevices(_:))
         )
-        RefreshDevicesButton.toolTip = "Refresh connected iOS devices"
+        RefreshDevicesButton.toolTip = L10n.TopBar.refreshDevicesTooltip
 
         topBar.addSubview(appIconView)
         topBar.addSubview(headerTitle)
@@ -2497,7 +2522,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         statusDotView.layer?.backgroundColor = DSColor.success.cgColor
         statusDotView.translatesAutoresizingMaskIntoConstraints = false
 
-        StatusLabel = NSTextField(labelWithString: "Ready")
+        StatusLabel = NSTextField(labelWithString: L10n.Status.ready)
         StatusLabel.font = DSFont.bodySm
         StatusLabel.textColor = DSColor.onSurfaceVariant
         StatusLabel.lineBreakMode = .byTruncatingMiddle
@@ -2623,23 +2648,23 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
     private func buildSidebarPane() -> NSView {
         let sidebar = DSBackgroundView(backgroundColor: DSColor.surfaceContainerLow)
 
-        let libHeader = NSTextField(labelWithString: "IPA Library")
+        let libHeader = NSTextField(labelWithString: L10n.Library.title)
         libHeader.font = DSFont.titleMd
         libHeader.textColor = DSColor.onSurface
         libHeader.translatesAutoresizingMaskIntoConstraints = false
 
-        libraryCountLabel = NSTextField(labelWithString: "0 items")
+        libraryCountLabel = NSTextField(labelWithString: L10n.Library.itemCount(0))
         libraryCountLabel.font = DSFont.bodySm
         libraryCountLabel.textColor = DSColor.onSurfaceVariant
         libraryCountLabel.translatesAutoresizingMaskIntoConstraints = false
 
         librarySearchField = NSSearchField()
-        librarySearchField.placeholderString = "Filter by name or bundle ID"
+        librarySearchField.placeholderString = L10n.Library.searchPlaceholder
         librarySearchField.font = DSFont.bodyMd
         librarySearchField.delegate = self
         librarySearchField.translatesAutoresizingMaskIntoConstraints = false
 
-        libraryFilterControl = DSSegmentedFilterView(labels: ["All", "Signed", "Unsigned"])
+        libraryFilterControl = DSSegmentedFilterView(labels: [L10n.Library.filterAll, L10n.Library.filterSigned, L10n.Library.filterUnsigned])
         libraryFilterControl.onSelectionChanged = { [weak self] idx in
             guard let self = self else { return }
             self.libraryFilterIndex = idx
@@ -2672,11 +2697,11 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         libraryTableView.addTableColumn(col)
 
         let contextMenu = NSMenu()
-        contextMenu.addItem(withTitle: "Install to Selected Device", action: #selector(contextInstallItem(_:)), keyEquivalent: "")
-        contextMenu.addItem(withTitle: "Reveal in Finder", action: #selector(contextRevealItem(_:)), keyEquivalent: "")
-        contextMenu.addItem(withTitle: "Refresh Info", action: #selector(contextRefreshItem(_:)), keyEquivalent: "")
+        contextMenu.addItem(withTitle: L10n.Library.contextInstall, action: #selector(contextInstallItem(_:)), keyEquivalent: "")
+        contextMenu.addItem(withTitle: L10n.Library.contextReveal, action: #selector(contextRevealItem(_:)), keyEquivalent: "")
+        contextMenu.addItem(withTitle: L10n.Library.contextRefresh, action: #selector(contextRefreshItem(_:)), keyEquivalent: "")
         contextMenu.addItem(NSMenuItem.separator())
-        contextMenu.addItem(withTitle: "Remove from Library", action: #selector(contextRemoveItem(_:)), keyEquivalent: "")
+        contextMenu.addItem(withTitle: L10n.Library.contextRemove, action: #selector(contextRemoveItem(_:)), keyEquivalent: "")
         for menuItem in contextMenu.items {
             menuItem.target = self
         }
@@ -2686,7 +2711,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
 
         libraryEmptyStateView = NSView()
         libraryEmptyStateView.translatesAutoresizingMaskIntoConstraints = false
-        let emptyLabel = NSTextField(wrappingLabelWithString: "Drop .ipa / .app / .xcarchive files here\nor click \"+ Import IPA\" above")
+        let emptyLabel = NSTextField(wrappingLabelWithString: L10n.Library.emptySidebar)
         emptyLabel.font = DSFont.bodySm
         emptyLabel.textColor = DSColor.onSurfaceVariant
         emptyLabel.alignment = .center
@@ -2743,13 +2768,13 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         let emptyCard = DSCardView()
         detailEmptyStateView = emptyCard
 
-        let emptyTitle = NSTextField(labelWithString: "No IPA Selected")
+        let emptyTitle = NSTextField(labelWithString: L10n.Detail.emptyTitle)
         emptyTitle.font = DSFont.headlineMd
         emptyTitle.textColor = DSColor.onSurface
         emptyTitle.alignment = .center
         emptyTitle.translatesAutoresizingMaskIntoConstraints = false
 
-        let emptySubtitle = NSTextField(wrappingLabelWithString: "Drop an .ipa, .app, .xcarchive, or .deb file anywhere on the window, or click \"Import IPA\" to inspect its metadata, signing status, and install it.")
+        let emptySubtitle = NSTextField(wrappingLabelWithString: L10n.Detail.emptySubtitle)
         emptySubtitle.font = DSFont.bodySm
         emptySubtitle.textColor = DSColor.onSurfaceVariant
         emptySubtitle.alignment = .center
@@ -2772,7 +2797,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         let signingCard = buildSigningCard()
         let customizationCard = buildCustomizationCard()
 
-        StartButton = DSPrimaryButton(title: "Sign App", symbolName: "checkmark.shield", target: self, action: #selector(doSign(_:)))
+        StartButton = DSPrimaryButton(title: L10n.Signing.signApp, symbolName: "checkmark.shield", target: self, action: #selector(doSign(_:)))
         StartButton.keyEquivalent = "\r"
 
         let mainStack = makeFullWidthVerticalStack(
@@ -2819,7 +2844,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         detailIconView.imageScaling = .scaleProportionallyUpOrDown
         detailIconView.translatesAutoresizingMaskIntoConstraints = false
 
-        detailTitleLabel = NSTextField(labelWithString: "App Name")
+        detailTitleLabel = NSTextField(labelWithString: L10n.Detail.defaultAppName)
         detailTitleLabel.font = DSFont.headlineLg
         detailTitleLabel.textColor = DSColor.onSurface
         detailTitleLabel.lineBreakMode = .byTruncatingTail
@@ -2838,7 +2863,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         detailSubtitleLabel.translatesAutoresizingMaskIntoConstraints = false
 
         InstallButton = DSSecondaryButton(
-            title: "Install to Device",
+            title: L10n.Detail.installToDevice,
             symbolName: "iphone.and.arrow.forward",
             horizontalPadding: 12,
             target: self,
@@ -2846,20 +2871,20 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         )
 
         detailRevealButton = DSSecondaryButton(
-            title: "Reveal",
+            title: L10n.Detail.reveal,
             symbolName: "folder",
             horizontalPadding: 12,
             target: self,
             action: #selector(doRevealSelectedItem(_:))
         )
-        detailRevealButton.toolTip = "Reveal file in Finder"
+        detailRevealButton.toolTip = L10n.Detail.revealTooltip
 
         detailRefreshButton = DSSecondaryButton(
             symbolName: "arrow.clockwise",
             target: self,
             action: #selector(doRefreshSelectedItem(_:))
         )
-        detailRefreshButton.toolTip = "Re-inspect IPA metadata & signature status"
+        detailRefreshButton.toolTip = L10n.Detail.refreshTooltip
 
         detailRemoveButton = DSSecondaryButton(
             symbolName: "trash",
@@ -2867,7 +2892,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             target: self,
             action: #selector(doRemoveSelectedItem(_:))
         )
-        detailRemoveButton.toolTip = "Remove from IPA library"
+        detailRemoveButton.toolTip = L10n.Detail.removeTooltip
 
         let actionRow = NSStackView(views: [InstallButton, detailRevealButton, detailRefreshButton, detailRemoveButton])
         actionRow.orientation = .horizontal
@@ -2887,17 +2912,17 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         infoPathValue.lineBreakMode = .byTruncatingMiddle
 
         let leftInfoStack = makeFullWidthVerticalStack(views: [
-            makeInfoRow(title: "Bundle ID", valueLabel: infoBundleIDValue),
-            makeInfoRow(title: "Minimum iOS", valueLabel: infoMinOSValue),
-            makeInfoRow(title: "Signing", valueLabel: infoSigningValue),
-            makeInfoRow(title: "Components", valueLabel: infoComponentsValue)
+            makeInfoRow(title: L10n.Detail.infoBundleID, valueLabel: infoBundleIDValue),
+            makeInfoRow(title: L10n.Detail.infoMinOS, valueLabel: infoMinOSValue),
+            makeInfoRow(title: L10n.Detail.infoSigning, valueLabel: infoSigningValue),
+            makeInfoRow(title: L10n.Detail.infoComponents, valueLabel: infoComponentsValue)
         ], spacing: 10)
 
         let rightInfoStack = makeFullWidthVerticalStack(views: [
-            makeInfoRow(title: "Version", valueLabel: infoVersionValue),
-            makeInfoRow(title: "File Size", valueLabel: infoFileSizeValue),
-            makeInfoRow(title: "Profile", valueLabel: infoProfileValue),
-            makeInfoRow(title: "File Path", valueLabel: infoPathValue)
+            makeInfoRow(title: L10n.Detail.infoVersion, valueLabel: infoVersionValue),
+            makeInfoRow(title: L10n.Detail.infoFileSize, valueLabel: infoFileSizeValue),
+            makeInfoRow(title: L10n.Detail.infoProfile, valueLabel: infoProfileValue),
+            makeInfoRow(title: L10n.Detail.infoFilePath, valueLabel: infoPathValue)
         ], spacing: 10)
 
         let gridColumns = NSStackView(views: [leftInfoStack, rightInfoStack])
@@ -2951,12 +2976,12 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
     private func buildSigningCard() -> NSView {
         let card = DSCardView()
 
-        let sectionTitle = NSTextField(labelWithString: "Signing Configuration")
+        let sectionTitle = NSTextField(labelWithString: L10n.Signing.sectionTitle)
         sectionTitle.font = DSFont.headlineMd
         sectionTitle.textColor = DSColor.onSurface
         sectionTitle.translatesAutoresizingMaskIntoConstraints = false
 
-        InputFileText = makeTextField(placeholder: "Drop .ipa / .app / .xcarchive or enter URL", font: DSFont.monoSm)
+        InputFileText = makeTextField(placeholder: L10n.Signing.sourcePlaceholder, font: DSFont.monoSm)
 
         ProvisioningProfilesPopup = NSPopUpButton()
         ProvisioningProfilesPopup.font = DSFont.bodyMd
@@ -2968,20 +2993,20 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
 
         RefreshProfilesButton = DSSecondaryButton(
             symbolName: "arrow.clockwise",
-            controlHeight: 25,
+            controlHeight: 24,
             target: self,
             action: #selector(doRefreshProfiles(_:))
         )
-        RefreshProfilesButton.toolTip = "Refresh provisioning profiles"
+        RefreshProfilesButton.toolTip = L10n.Signing.refreshProfilesTooltip
 
         AutoFetchProfileButton = DSSecondaryButton(
-            title: "Auto Fetch",
+            title: L10n.Signing.autoFetch,
             horizontalPadding: 12,
-            controlHeight: 25,
+            controlHeight: 24,
             target: self,
             action: #selector(doAutoFetchProfile(_:))
         )
-        AutoFetchProfileButton.toolTip = "Automatically fetch a matching provisioning profile using your signed-in Xcode developer account"
+        AutoFetchProfileButton.toolTip = L10n.Signing.autoFetchTooltip
         AutoFetchProfileButton.setContentHuggingPriority(.required, for: .horizontal)
         AutoFetchProfileButton.setContentCompressionResistancePriority(.required, for: .horizontal)
 
@@ -3016,11 +3041,11 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         CodesigningCertsPopup.target = self
         CodesigningCertsPopup.action = #selector(chooseSigningCertificate(_:))
 
-        NewEntitlementsTextField = makeTextField(placeholder: "Optional custom entitlements plist path")
+        NewEntitlementsTextField = makeTextField(placeholder: L10n.Signing.entitlementsPlaceholder)
         browseEntitlementsButton = DSSecondaryButton(
-            title: "Browse...",
+            title: L10n.Signing.browse,
             horizontalPadding: 12,
-            controlHeight: 25,
+            controlHeight: 24,
             target: self,
             action: #selector(doBrowseEntitlements(_:))
         )
@@ -3043,10 +3068,10 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
 
         let contentStack = makeFullWidthVerticalStack(views: [
             sectionTitle,
-            makeFormRow(title: "Source File", control: InputFileText),
-            makeFormRow(title: "Profile", control: profileRow),
-            makeFormRow(title: "Certificate", control: CodesigningCertsPopup),
-            makeFormRow(title: "Entitlements", control: entitlementsRow)
+            makeFormRow(title: L10n.Signing.rowSourceFile, control: InputFileText),
+            makeFormRow(title: L10n.Signing.rowProfile, control: profileRow),
+            makeFormRow(title: L10n.Signing.rowCertificate, control: CodesigningCertsPopup),
+            makeFormRow(title: L10n.Signing.rowEntitlements, control: entitlementsRow)
         ], spacing: 12)
 
         card.addSubview(contentStack)
@@ -3063,15 +3088,15 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
     private func buildCustomizationCard() -> NSView {
         let card = DSCardView()
 
-        let sectionTitle = NSTextField(labelWithString: "Customization (Optional)")
+        let sectionTitle = NSTextField(labelWithString: L10n.Customization.sectionTitle)
         sectionTitle.font = DSFont.headlineMd
         sectionTitle.textColor = DSColor.onSurface
         sectionTitle.translatesAutoresizingMaskIntoConstraints = false
 
-        NewApplicationIDTextField = makeTextField(placeholder: "Auto-filled from input file (editable)", font: DSFont.monoSm)
-        appDisplayName = makeTextField(placeholder: "Optional home screen app name")
-        appVersion = makeTextField(placeholder: "Build (CFBundleVersion)")
-        appShortVersion = makeTextField(placeholder: "Short Version (e.g. 1.0.0)")
+        NewApplicationIDTextField = makeTextField(placeholder: L10n.Customization.bundleIDPlaceholder, font: DSFont.monoSm)
+        appDisplayName = makeTextField(placeholder: L10n.Customization.displayNamePlaceholder)
+        appVersion = makeTextField(placeholder: L10n.Customization.buildPlaceholder)
+        appShortVersion = makeTextField(placeholder: L10n.Customization.shortVersionPlaceholder)
 
         let versionRow = NSView()
         versionRow.translatesAutoresizingMaskIntoConstraints = false
@@ -3089,20 +3114,20 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             appVersion.widthAnchor.constraint(equalTo: appShortVersion.widthAnchor)
         ])
 
-        noGetTaskAllowCheckbox = NSButton(checkboxWithTitle: "No get-task-allow", target: nil, action: nil)
+        noGetTaskAllowCheckbox = NSButton(checkboxWithTitle: L10n.Customization.noGetTaskAllow, target: nil, action: nil)
         noGetTaskAllowCheckbox.font = DSFont.bodyMd
         noGetTaskAllowCheckbox.state = .on
-        noGetTaskAllowCheckbox.toolTip = "Don't add get-task-allow entitlement, as it might break certain apps"
+        noGetTaskAllowCheckbox.toolTip = L10n.Customization.noGetTaskAllowTooltip
 
-        ignorePluginsCheckbox = NSButton(checkboxWithTitle: "Ignore PlugIns folder", target: nil, action: nil)
+        ignorePluginsCheckbox = NSButton(checkboxWithTitle: L10n.Customization.ignorePlugins, target: nil, action: nil)
         ignorePluginsCheckbox.font = DSFont.bodyMd
         ignorePluginsCheckbox.state = .off
-        ignorePluginsCheckbox.toolTip = "Don't resign extension bundles as they might contain their own code signature"
+        ignorePluginsCheckbox.toolTip = L10n.Customization.ignorePluginsTooltip
 
-        autoInstallCheckbox = NSButton(checkboxWithTitle: "Auto-install after signing", target: nil, action: nil)
+        autoInstallCheckbox = NSButton(checkboxWithTitle: L10n.Customization.autoInstall, target: nil, action: nil)
         autoInstallCheckbox.font = DSFont.bodyMd
         autoInstallCheckbox.state = .off
-        autoInstallCheckbox.toolTip = "Automatically install the signed IPA to the selected device in the top bar"
+        autoInstallCheckbox.toolTip = L10n.Customization.autoInstallTooltip
 
         let checkboxTopRow = NSStackView(views: [noGetTaskAllowCheckbox, ignorePluginsCheckbox])
         checkboxTopRow.orientation = .horizontal
@@ -3117,10 +3142,10 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
 
         let contentStack = makeFullWidthVerticalStack(views: [
             sectionTitle,
-            makeFormRow(title: "Bundle ID", control: NewApplicationIDTextField),
-            makeFormRow(title: "Display Name", control: appDisplayName),
-            makeFormRow(title: "Version", control: versionRow),
-            makeFormRow(title: "Options", control: checkboxContainer, alignTop: true)
+            makeFormRow(title: L10n.Customization.rowBundleID, control: NewApplicationIDTextField),
+            makeFormRow(title: L10n.Customization.rowDisplayName, control: appDisplayName),
+            makeFormRow(title: L10n.Customization.rowVersion, control: versionRow),
+            makeFormRow(title: L10n.Customization.rowOptions, control: checkboxContainer, alignTop: true)
         ], spacing: 12)
 
         card.addSubview(contentStack)
@@ -3249,7 +3274,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         let validPaths = paths.filter { MainView.allowedFileTypes.contains($0.pathExtension.lowercased()) }
         guard !validPaths.isEmpty else { return }
 
-        setStatus("Inspecting \(validPaths.count) file\(validPaths.count == 1 ? "" : "s")...")
+        setStatus(L10n.Status.inspectingFiles(validPaths.count), level: .progress)
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
             var lastID: UUID?
@@ -3268,7 +3293,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             DispatchQueue.main.async {
                 self.reloadLibraryData(selectingID: lastID)
                 if let item = self.selectedLibraryItem {
-                    self.setStatus("Loaded \(item.displayName) (\(item.signingStatus.displayTitle))")
+                    self.setStatus(L10n.Status.loadedItem(name: item.displayName, status: item.signingStatus.displayTitle), level: .success)
                 }
             }
         }
@@ -3292,7 +3317,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             return nameMatch || bundleMatch || fileMatch
         }
 
-        libraryCountLabel?.stringValue = "\(filteredLibraryItems.count) item\(filteredLibraryItems.count == 1 ? "" : "s")"
+        libraryCountLabel?.stringValue = L10n.Library.itemCount(filteredLibraryItems.count)
         libraryEmptyStateView?.isHidden = !libraryStore.items.isEmpty
         libraryTableView?.reloadData()
 
@@ -3356,7 +3381,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             textColor: item.signingStatus.badgeTextColor
         )
 
-        let bundleText = item.bundleID ?? "Unknown Bundle ID"
+        let bundleText = item.bundleID ?? L10n.Detail.unknownBundleID
         detailSubtitleLabel.stringValue = "\(bundleText) · v\(item.versionSummary) · \(item.formattedFileSize)"
 
         infoBundleIDValue.stringValue = item.bundleID ?? "—"
@@ -3368,26 +3393,26 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         formatter.dateFormat = "yyyy-MM-dd"
         switch item.signingStatus {
         case .signed:
-            var parts: [String] = ["Signed"]
-            if let team = item.signingTeamID { parts.append("Team \(team)") }
-            if let exp = item.signingExpirationDate { parts.append("exp \(formatter.string(from: exp))") }
+            var parts: [String] = [L10n.SigningStatus.signed]
+            if let team = item.signingTeamID { parts.append(L10n.Detail.signingTeam(team)) }
+            if let exp = item.signingExpirationDate { parts.append(L10n.Detail.signingExp(formatter.string(from: exp))) }
             infoSigningValue.stringValue = parts.joined(separator: " · ")
             infoSigningValue.textColor = DSColor.success
         case .expired:
             if let exp = item.signingExpirationDate {
-                infoSigningValue.stringValue = "Expired (\(formatter.string(from: exp)))"
+                infoSigningValue.stringValue = L10n.Detail.signingExpiredWithDate(formatter.string(from: exp))
             } else {
-                infoSigningValue.stringValue = "Expired"
+                infoSigningValue.stringValue = L10n.SigningStatus.expired
             }
             infoSigningValue.textColor = DSColor.warning
         case .unsigned:
-            infoSigningValue.stringValue = "Unsigned"
+            infoSigningValue.stringValue = L10n.SigningStatus.unsigned
             infoSigningValue.textColor = DSColor.onSurfaceVariant
         }
 
-        infoProfileValue.stringValue = item.signingProfileName ?? "None"
-        infoComponentsValue.stringValue = "\(item.frameworkCount) Framework\(item.frameworkCount == 1 ? "" : "s") · \(item.pluginCount) PlugIn\(item.pluginCount == 1 ? "" : "s")"
-        infoPathValue.stringValue = item.fileExists ? item.filePath : "\(item.filePath) (Missing)"
+        infoProfileValue.stringValue = item.signingProfileName ?? L10n.Common.none
+        infoComponentsValue.stringValue = L10n.Detail.componentsSummary(frameworks: item.frameworkCount, plugins: item.pluginCount)
+        infoPathValue.stringValue = item.fileExists ? item.filePath : L10n.Detail.pathMissing(item.filePath)
         infoPathValue.textColor = item.fileExists ? DSColor.onSurfaceVariant : DSColor.error
     }
 
@@ -3404,13 +3429,13 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
         if let item = item {
             button.isEnabled = (device != nil && item.fileExists)
             if device == nil {
-                button.toolTip = "Select a target iOS device in the top bar first"
+                button.toolTip = L10n.Detail.installTooltipNoDevice
             } else if !item.fileExists {
-                button.toolTip = "File not found on disk"
+                button.toolTip = L10n.Detail.installTooltipFileMissing
             } else if item.signingStatus != .signed {
-                button.toolTip = "This IPA is \(item.signingStatus.displayTitle.lowercased()). Sign it first, or click to attempt install anyway."
+                button.toolTip = L10n.Detail.installTooltipNotSigned(item.signingStatus.displayTitle)
             } else {
-                button.toolTip = "Install \(item.displayName) to \(device!.name)"
+                button.toolTip = L10n.Detail.installTooltipReady(appName: item.displayName, deviceName: device!.name)
             }
         } else {
             let hasFallbackFile = (outputFile != nil && fileManager.fileExists(atPath: outputFile!))
@@ -3435,7 +3460,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
     }
 
     private func refreshLibraryItem(_ item: IPALibraryItem) {
-        setStatus("Refreshing \(item.displayName)...")
+        setStatus(L10n.Status.refreshingItem(item.displayName), level: .progress)
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
             let refreshed = IPAInspector.inspect(
@@ -3446,7 +3471,7 @@ class MainView: NSView, URLSessionDataDelegate, URLSessionDelegate, URLSessionDo
             DispatchQueue.main.async {
                 let saved = self.libraryStore.upsert(refreshed)
                 self.reloadLibraryData(selectingID: saved.id)
-                self.setStatus("Refreshed \(saved.displayName) (\(saved.signingStatus.displayTitle))")
+                self.setStatus(L10n.Status.refreshedItem(name: saved.displayName, status: saved.signingStatus.displayTitle), level: .success)
             }
         }
     }

@@ -302,6 +302,10 @@ final class DSSecondaryButton: NSButton {
         fatalError("init(coder:) has not been implemented")
     }
 
+    override var alignmentRectInsets: NSEdgeInsets {
+        return NSEdgeInsetsZero
+    }
+
     override var intrinsicContentSize: NSSize {
         var size = super.intrinsicContentSize
         if baseTitle != nil {
@@ -537,6 +541,10 @@ final class DSPrimaryButton: NSButton {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    override var alignmentRectInsets: NSEdgeInsets {
+        return NSEdgeInsetsZero
     }
 
     override var isHighlighted: Bool {

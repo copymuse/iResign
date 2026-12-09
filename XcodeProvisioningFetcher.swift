@@ -14,7 +14,7 @@ struct ConnectedIOSDevice {
         if let osVersion = osVersion, !osVersion.isEmpty {
             parts.append("iOS \(osVersion)")
         }
-        let statusSuffix = isConnected ? "" : " [Paired / Disconnected]"
+        let statusSuffix = isConnected ? "" : " \(L10n.Device.pairedDisconnectedSuffix)"
         return "\(parts.joined(separator: " · ")) (\(udid))\(statusSuffix)"
     }
 }
@@ -29,15 +29,15 @@ enum XcodeProvisioningFetchError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .xcodeNotFound:
-            return "Full Xcode installation not found (Command Line Tools alone cannot perform automatic provisioning). Please install Xcode and sign in with your Apple Developer account."
+            return L10n.Fetcher.xcodeNotFound
         case .invalidInput(let msg):
             return msg
         case .workspaceCreationFailed(let msg):
-            return "Failed to create temporary project: \(msg)"
+            return L10n.Fetcher.workspaceCreationFailed(msg)
         case .xcodebuildFailed(let msg):
             return msg
         case .profileNotFoundAfterFetch:
-            return "xcodebuild finished, but no matching provisioning profile was found in the local Provisioning Profiles directory."
+            return L10n.Fetcher.profileNotFoundAfterFetch
         }
     }
 }
@@ -339,7 +339,7 @@ struct XcodeProvisioningFetcher {
             guard let udid = hw["udid"] as? String, !udid.isEmpty else { continue }
             guard seenUDIDs.insert(udid.lowercased()).inserted else { continue }
 
-            let name = (dev["name"] as? String) ?? (hw["marketingName"] as? String) ?? "iOS Device"
+            let name = (dev["name"] as? String) ?? (hw["marketingName"] as? String) ?? L10n.Device.defaultName
             let model = hw["marketingName"] as? String
             let osVersion = dev["osVersionNumber"] as? String
             let tunnelState = (conn["tunnelState"] as? String ?? "").lowercased()
@@ -430,10 +430,10 @@ struct XcodeProvisioningFetcher {
         let cleanTeamID = teamID.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !cleanBundleID.isEmpty else {
-            return .failure(.invalidInput("Bundle ID cannot be empty."))
+            return .failure(.invalidInput(L10n.Fetcher.emptyBundleID))
         }
         guard !cleanTeamID.isEmpty else {
-            return .failure(.invalidInput("Team ID cannot be empty."))
+            return .failure(.invalidInput(L10n.Fetcher.emptyTeamID))
         }
         guard let xcode = findXcodebuild() else {
             return .failure(.xcodeNotFound)
@@ -449,7 +449,7 @@ struct XcodeProvisioningFetcher {
             try? fileManager.removeItem(atPath: tempRoot)
         }
 
-        statusHandler?("Generating temporary project for automatic provisioning...")
+        statusHandler?(L10n.Fetcher.generatingTempProject)
 
         do {
             try fileManager.createDirectory(atPath: stubSrcDir, withIntermediateDirectories: true, attributes: nil)
@@ -520,7 +520,7 @@ struct XcodeProvisioningFetcher {
             return .failure(.workspaceCreationFailed(error.localizedDescription))
         }
 
-        statusHandler?("Fetching provisioning profile via Xcode (\(cleanBundleID))...")
+        statusHandler?(L10n.Fetcher.fetchingProfile(cleanBundleID))
 
         var env: [String: String] = [:]
         if let devDir = xcode.developerDir {
@@ -531,7 +531,7 @@ struct XcodeProvisioningFetcher {
         let destinationArg: String
         if let udid = cleanDeviceUDID, !udid.isEmpty {
             destinationArg = "id=\(udid)"
-            statusHandler?("Registering device and fetching provisioning profile (\(cleanBundleID))...")
+            statusHandler?(L10n.Fetcher.registeringDeviceAndFetching(cleanBundleID))
         } else {
             destinationArg = "generic/platform=iOS"
         }
@@ -635,10 +635,10 @@ struct XcodeProvisioningFetcher {
 
         let uniqueLines = Array(NSOrderedSet(array: errorLines)) as? [String] ?? errorLines
         if !uniqueLines.isEmpty {
-            return "Failed to auto-fetch provisioning profile via Xcode:\n" + uniqueLines.prefix(5).joined(separator: "\n")
+            return L10n.Fetcher.autoFetchFailedSummary(uniqueLines.prefix(5).joined(separator: "\n"))
         }
         let tail = output.components(separatedBy: .newlines).suffix(8).joined(separator: "\n")
-        return "Failed to auto-fetch provisioning profile via Xcode:\n\(tail)"
+        return L10n.Fetcher.autoFetchFailedSummary(tail)
     }
 
     // MARK: - Direct Device Installation
@@ -653,16 +653,16 @@ struct XcodeProvisioningFetcher {
         let cleanUDID = deviceUDID.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !cleanPath.isEmpty, FileManager.default.fileExists(atPath: cleanPath) else {
-            return .failure(.invalidInput("App file not found: \(cleanPath)"))
+            return .failure(.invalidInput(L10n.Fetcher.appFileNotFound(cleanPath)))
         }
         guard !cleanUDID.isEmpty else {
-            return .failure(.invalidInput("No target device selected."))
+            return .failure(.invalidInput(L10n.Fetcher.noTargetDevice))
         }
         guard let xcode = findXcodebuild() else {
             return .failure(.xcodeNotFound)
         }
 
-        statusHandler?("Installing \(cleanPath.lastPathComponent) to device...")
+        statusHandler?(L10n.Fetcher.installingToDevice(cleanPath.lastPathComponent))
 
         var env: [String: String] = [:]
         if let devDir = xcode.developerDir {
@@ -686,7 +686,7 @@ struct XcodeProvisioningFetcher {
             let summary = errorLines.isEmpty
                 ? result.output.components(separatedBy: .newlines).suffix(6).joined(separator: "\n")
                 : errorLines.prefix(5).joined(separator: "\n")
-            return .failure(.xcodebuildFailed("Failed to install app to device:\n\(summary)"))
+            return .failure(.xcodebuildFailed(L10n.Fetcher.installFailedSummary(summary)))
         }
 
         return .success(())
