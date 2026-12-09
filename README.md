@@ -1,11 +1,3 @@
-# iResign
-
-**iResign** is a native macOS utility for inspecting, (re)signing, customizing, and installing iOS applications onto connected devices.
-
-- Repository: <https://github.com/copymuse/iResign>
-- Supported input formats: `.ipa`, `.app`, `.appex`, `.xcarchive`, `.deb` (and `.ipa` / `.deb` URLs)
-
-## Screenshot
 
 ![iResign Main Window](docs/screenshot.png)
 
