@@ -512,12 +512,7 @@ final class IPALibraryStore {
     init() {
         let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
-        let newDir = appSupport.appendingPathComponent("iResign", isDirectory: true)
-        let legacyDir = appSupport.appendingPathComponent("iOS App Signer", isDirectory: true)
-        if !fileManager.fileExists(atPath: newDir.path), fileManager.fileExists(atPath: legacyDir.path) {
-            try? fileManager.copyItem(at: legacyDir, to: newDir)
-        }
-        self.supportDirectory = newDir
+        self.supportDirectory = appSupport.appendingPathComponent("iResign", isDirectory: true)
         self.iconCacheDirectory = supportDirectory.appendingPathComponent("icons", isDirectory: true)
         self.libraryFileURL = supportDirectory.appendingPathComponent("library.json")
         load()

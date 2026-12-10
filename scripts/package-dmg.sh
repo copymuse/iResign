@@ -57,8 +57,7 @@ else
     export DEVELOPER_DIR="$DEV_DIR"
     echo "Using Xcode: $DEVELOPER_DIR"
 
-    rm -rf "$RELEASE_DIR"
-    mkdir -p "$RELEASE_DIR"
+    rm -rf "$BUILD_ROOT"
 
     echo "Building $APP_NAME ($VERSION) [Release]..."
     "$DEVELOPER_DIR/usr/bin/xcodebuild" \
@@ -66,7 +65,7 @@ else
         -target "$TARGET_NAME" \
         -configuration Release \
         CONFIGURATION_BUILD_DIR="$RELEASE_DIR" \
-        clean build
+        build
 
     APP_PATH="$RELEASE_DIR/$APP_NAME.app"
     if [[ ! -d "$APP_PATH" ]]; then
@@ -75,6 +74,11 @@ else
     fi
 fi
 
+cleanup() {
+    rm -rf "$STAGE_DIR"
+}
+trap cleanup EXIT
+
 echo "Staging DMG contents..."
 rm -rf "$STAGE_DIR" "$DMG_PATH"
 mkdir -p "$STAGE_DIR"
@@ -82,15 +86,19 @@ ditto "$APP_PATH" "$STAGE_DIR/$APP_NAME.app"
 ln -s /Applications "$STAGE_DIR/Applications"
 
 echo "Creating DMG: $DMG_PATH"
-if diskutil image create from "$STAGE_DIR" --volumeName "$APP_NAME" --format UDZO "$DMG_PATH" 2>/dev/null; then
-    true
-else
+if ! diskutil image create from --volumeName "$APP_NAME" --format UDZO "$STAGE_DIR" "$DMG_PATH"; then
+    echo "diskutil image create failed, falling back to hdiutil..." >&2
     hdiutil create \
         -volname "$APP_NAME" \
         -srcfolder "$STAGE_DIR" \
         -ov \
         -format UDZO \
         "$DMG_PATH"
+fi
+
+if [[ ! -f "$DMG_PATH" ]]; then
+    echo "Error: Expected DMG was not created at $DMG_PATH" >&2
+    exit 1
 fi
 
 rm -rf "$STAGE_DIR"

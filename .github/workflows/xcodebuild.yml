@@ -48,7 +48,6 @@ jobs:
             clean build
 
       - name: Package DMG
-        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
         run: |
           chmod +x scripts/package-dmg.sh
           ./scripts/package-dmg.sh --app "$PWD/build/Release/iResign.app"
